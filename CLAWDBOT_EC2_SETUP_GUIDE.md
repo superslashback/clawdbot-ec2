@@ -161,9 +161,8 @@ dnf update -y
 # chkconfig provides the 'alternatives' command for managing Node versions
 dnf install -y chkconfig nodejs22 nodejs22-npm
 
-# Set Node 22 as default
+# Set Node 22 as default (npm follows automatically, no separate alternative needed)
 alternatives --set node /usr/bin/node-22
-alternatives --set npm /usr/bin/npm-22
 
 # Create workspace directory
 mkdir -p /home/ec2-user/clawd
@@ -204,6 +203,8 @@ We'll use EC2 Instance Connect - it works directly in your browser, no SSH keys 
 A new browser tab opens with a terminal. You're now inside your server!
 
 > **Tip:** If you're on a phone, rotate to landscape mode for better terminal viewing.
+
+> **Copy/Paste Tip:** On mobile or laptop, use **right-click > Copy** and **right-click > Paste** (or long-press on mobile). Keyboard shortcuts like Ctrl+C may send control characters to the terminal instead of copying.
 
 ### Step 3.2: Verify Setup Complete
 
