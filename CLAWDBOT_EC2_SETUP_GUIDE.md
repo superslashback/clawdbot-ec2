@@ -1,0 +1,692 @@
+# Clawdbot EC2 Setup Guide (Android-Friendly)
+
+> **What this does:** Sets up a personal AI assistant (Clawdbot) on AWS that you can chat with via WhatsApp. It runs 24/7 and uses Claude AI.
+>
+> **Time needed:** 30-45 minutes for first-time setup
+>
+> **Monthly cost:** ~$0-5 (t3.micro is free-tier eligible for 12 months; storage ~$1/month) + Claude access (see options below)
+
+---
+
+## Prerequisites Checklist
+
+Before starting, confirm you have:
+
+- [ ] **AWS Account** - Already created and verified (you can sign into console.aws.amazon.com)
+- [ ] **Claude Access** - Either:
+  - Claude Pro subscription ($20/month flat) at claude.ai, OR
+  - Anthropic API account (pay-per-use) at console.anthropic.com
+- [ ] **WhatsApp** - Installed on your Android phone with an active number
+- [ ] **Chrome Browser** - On your Android phone
+
+---
+
+## Part 1: Choose Your Claude Authentication
+
+Clawdbot needs access to Claude. You have two options:
+
+### Option A: Claude Pro Subscription (Recommended - Flat $20/month)
+
+If you have a Claude Pro or Claude Max subscription at claude.ai, you can use OAuth login. **No API key needed.**
+
+**Pros:** Flat monthly cost, no usage surprises
+**Cons:** Requires browser-based login during setup
+
+**What you need:** Your claude.ai login credentials (email/password or Google/SSO)
+
+Skip to Part 2 - you'll authenticate during clawdbot setup.
+
+---
+
+### Option B: Anthropic API Key (Pay-Per-Use)
+
+If you prefer pay-as-you-go pricing, create an API key.
+
+**Pros:** Only pay for what you use, might be cheaper for light usage
+**Cons:** Costs can vary, need to monitor usage
+
+#### Step 1.1: Create Anthropic Account
+
+1. On your phone, open Chrome
+2. Go to: `https://console.anthropic.com`
+3. Sign up for an account (or sign in if you have one)
+4. You may need to add a payment method
+
+#### Step 1.2: Create an API Key
+
+1. Once logged in, go to: `https://console.anthropic.com/settings/keys`
+2. Tap **"Create Key"**
+3. Give it a name like `clawdbot-ec2`
+4. Tap **"Create Key"**
+5. **IMPORTANT:** Copy the key immediately - it starts with `sk-ant-`
+6. Save it somewhere safe (email it to yourself or paste in a secure note)
+
+> ⚠️ **SECURITY WARNING:** This API key is like a password. Don't share it with anyone. Don't post it online.
+
+#### Step 1.3: Add Credits (If Needed)
+
+New Anthropic accounts may have free credits. If not:
+1. Go to: `https://console.anthropic.com/settings/billing`
+2. Add a payment method
+3. Add credits ($5-10 is enough to start)
+
+---
+
+## Part 2: Launch Your EC2 Instance
+
+You'll do this from your phone's browser.
+
+### Step 2.1: Open EC2 Console
+
+1. Open Chrome on your Android
+2. Go to: `https://console.aws.amazon.com/ec2`
+3. Sign in if prompted
+4. **Important:** Check the region in the top-right corner. Pick one close to you:
+   - US East (N. Virginia) - `us-east-1`
+   - US West (Oregon) - `us-west-2`
+   - Europe (Ireland) - `eu-west-1`
+
+   > Remember your region! You'll need it later.
+
+### Step 2.2: Launch Instance
+
+1. Tap the hamburger menu (☰) if on mobile view
+2. Tap **"Instances"** in the left sidebar
+3. Tap **"Launch instances"** (orange button)
+
+### Step 2.3: Configure Instance
+
+Fill in these settings exactly:
+
+**Name and tags:**
+```
+clawdbot-server
+```
+
+**Application and OS Images (Amazon Machine Image):**
+- Keep **Amazon Linux 2023** selected (it's the default)
+- Should show "Free tier eligible"
+
+**Instance type:**
+```
+t3.micro
+```
+> Free tier eligible. We'll upgrade later if needed.
+
+> ⚠️ **Memory Note:** t3.micro has only 1GB RAM, which barely meets clawdbot's minimum requirements. You may experience slowness during installation or heavy use. If you see "JavaScript heap out of memory" errors or the gateway crashes unexpectedly, consider upgrading to t3.small (~$15/month) which has 2GB RAM.
+
+**Key pair (login):**
+- Select **"Proceed without a key pair"**
+- (We'll use EC2 Instance Connect instead - no keys needed!)
+
+**Network settings:**
+- Tap **"Edit"**
+- Keep VPC and subnet as default
+- **Auto-assign public IP:** Enable
+- **Firewall (security groups):** Create security group
+- **Security group name:** `clawdbot-sg`
+- **Description:** `Clawdbot access`
+
+**Inbound security group rules:**
+Keep the default SSH rule:
+| Type | Port | Source |
+|------|------|--------|
+| SSH  | 22   | 0.0.0.0/0 |
+
+> This allows SSH from anywhere, which is fine since we use Instance Connect (session-based, no permanent keys).
+
+**Configure storage:**
+- Change from `8` GiB to **`20`** GiB
+- Keep `gp3` type
+
+**Advanced details (expand this section):**
+- Scroll down to **"User data"** (at the very bottom)
+- Paste this script exactly:
+
+```bash
+#!/bin/bash
+set -e
+
+# Log output for debugging
+exec > >(tee /var/log/user-data.log) 2>&1
+echo "Starting setup at $(date)"
+
+# System updates
+dnf update -y
+
+# Install Node.js 22 (Amazon Linux 2023 native package - more reliable than NodeSource)
+# chkconfig provides the 'alternatives' command for managing Node versions
+dnf install -y chkconfig nodejs22 nodejs22-npm
+
+# Set Node 22 as default
+alternatives --set node /usr/bin/node-22
+alternatives --set npm /usr/bin/npm-22
+
+# Create workspace directory
+mkdir -p /home/ec2-user/clawd
+chown ec2-user:ec2-user /home/ec2-user/clawd
+
+echo "Base setup complete at $(date)"
+echo "Run 'clawdbot' installation manually after connecting"
+```
+
+### Step 2.4: Launch!
+
+1. Review the **Summary** panel on the right
+2. Tap **"Launch instance"**
+3. Wait for "Success" message
+4. Tap **"View all instances"**
+
+### Step 2.5: Wait for Instance to Start
+
+1. Your instance will show "Pending" status
+2. Wait 2-3 minutes until it shows **"Running"**
+3. Wait another 3-5 minutes for the User Data script to complete
+4. Note your **Instance ID** (starts with `i-`) - you'll need it
+
+---
+
+## Part 3: Connect to Your Instance
+
+We'll use EC2 Instance Connect - it works directly in your browser, no SSH keys needed!
+
+### Step 3.1: Open Connection
+
+1. In the EC2 Instances list, tap your instance's checkbox
+2. Tap **"Connect"** button at the top
+3. Select the **"EC2 Instance Connect"** tab
+4. Keep username as `ec2-user`
+5. Tap **"Connect"**
+
+A new browser tab opens with a terminal. You're now inside your server!
+
+> **Tip:** If you're on a phone, rotate to landscape mode for better terminal viewing.
+
+### Step 3.2: Verify Setup Complete
+
+In the terminal, first check if the user data script is still running:
+
+```bash
+cloud-init status --wait
+```
+
+This waits until the script completes (up to 5 minutes). When done, verify Node.js:
+
+```bash
+node --version
+```
+
+You should see something like `v22.x.x`
+
+If you see "command not found", check the user data log:
+
+```bash
+cat /var/log/user-data.log
+```
+
+**Look for the last line:** It should say "Base setup complete at ..." If you see error messages instead, the script failed.
+
+> **Note:** Instance Connect sessions timeout after 60 minutes. This is normal—your gateway keeps running in the background. Simply refresh the browser and reconnect.
+
+---
+
+## Part 4: Install Clawdbot
+
+Now we'll install and configure Clawdbot.
+
+### Step 4.1: Install Clawdbot
+
+Run the official installer:
+
+```bash
+curl -fsSL https://clawd.bot/install.sh | bash
+```
+
+This takes 2-3 minutes. Wait for it to complete.
+
+### Step 4.2: Run the Setup Wizard
+
+Start the onboarding wizard:
+
+```bash
+clawdbot onboard
+```
+
+The wizard will guide you through setup. When it asks about authentication:
+
+#### If you chose Option A (Claude Pro subscription):
+
+1. Select **OAuth** or **Login** when prompted for auth method
+2. A URL will appear - you may need to open it in your phone's browser
+3. Log into your claude.ai account
+4. Authorize the connection
+5. Return to the terminal - it should show success
+
+#### If you chose Option B (API Key):
+
+1. Select **API Key** when prompted for auth method
+2. Paste your Anthropic API key (the `sk-ant-...` key from Part 1)
+3. Follow the remaining prompts
+
+> **Tip for mobile:** When pasting, long-press in the terminal and select "Paste"
+
+After authentication, follow the remaining prompts (workspace location, etc.)
+
+### Step 4.3: Start the Gateway
+
+After onboarding completes, start Clawdbot:
+
+```bash
+clawdbot gateway
+```
+
+You should see messages about the gateway starting. Keep this terminal open for now.
+
+---
+
+## Part 5: Connect WhatsApp
+
+Now let's connect your WhatsApp to Clawdbot.
+
+### Step 5.1: Start WhatsApp Pairing
+
+If the gateway is running, you must stop it first before pairing:
+
+```bash
+# Stop the gateway if it's running
+pkill -f "clawdbot gateway"
+
+# Start the WhatsApp pairing process
+clawdbot channels login
+```
+
+When prompted:
+1. Select **"Link with phone number"** option
+2. Enter your phone number in E.164 format
+
+**Phone Number Format (E.164):**
+
+Enter your phone number as digits only, starting with country code:
+
+| Country | Your Number | Enter As |
+|---------|-------------|----------|
+| USA/Canada | +1 (202) 555-1234 | `12025551234` |
+| UK | +44 20 7123 4567 | `442071234567` |
+| India | +91 98765 43210 | `919876543210` |
+| Brazil | +55 11 9876-5432 | `5511987654321` |
+
+**Important:**
+- No plus sign, no spaces, no dashes—just digits
+- Country code first, then the number
+- WhatsApp also accepts format with `+` (e.g., `+12025551234`)
+
+### Step 5.2: Link with Phone Number (Recommended for Single Device)
+
+> **WhatsApp Linking Notes:**
+> - You can link up to **4 devices** (including this bot). If you hit the limit, unlink one in WhatsApp → Linked Devices.
+> - The 8-digit pairing code is valid for about **20-30 minutes**. If it expires, just run the command again.
+> - If you enter the wrong code too many times (5+), WhatsApp blocks retries for 1-12 hours.
+> - If your phone is offline for **14+ days**, the linked device auto-logs out. Just re-pair.
+
+Since you're doing this on your phone, use the **phone number method** instead of scanning a QR code:
+
+1. When the pairing screen appears, look for **"Link with phone number"** option
+2. Select your country and enter your phone number
+3. An **8-digit code** will appear on screen
+
+Now, on the same phone:
+
+4. Open the **WhatsApp app**
+5. Tap the three dots (⋮) menu
+6. Tap **"Linked Devices"**
+7. Tap **"Link a Device"**
+8. Tap **"Link with phone number instead"** (below the camera)
+9. Enter the **8-digit code** from the terminal
+
+### Step 5.3: Verify Connection
+
+After entering the code, you should see a success message.
+
+Test it by sending a WhatsApp message to yourself:
+- Open any chat (or message yourself)
+- Type: `hello clawdbot`
+
+You should get a response from Claude!
+
+> **If it doesn't respond:** Re-pair isn't scary—just run `clawdbot channels login` again if your session ever disconnects.
+
+### Step 5.4: Run Gateway in Background
+
+Now let's run the gateway so it stays running even after you disconnect:
+
+```bash
+# Option 1: Install as system service (recommended for 24/7 operation)
+clawdbot onboard --install-daemon
+
+# Option 2: Use nohup for simple background running
+nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
+```
+
+**CRITICAL:** After installing the daemon, enable lingering so the service survives logout:
+
+```bash
+sudo loginctl enable-linger "$USER"
+```
+
+Without this step, the gateway will stop when you disconnect from EC2 Instance Connect.
+
+Verify the service is running:
+```bash
+systemctl --user status clawdbot-gateway.service
+```
+
+---
+
+## Part 6: Daily Operations
+
+### Check If Clawdbot Is Running
+
+Connect to your instance (Part 3), then:
+
+```bash
+clawdbot status
+```
+
+Or check for the process:
+
+```bash
+pgrep -f "clawdbot gateway"
+```
+
+### View Recent Logs
+
+```bash
+tail -100 ~/clawdbot.log
+```
+
+Or if using daemon mode:
+
+```bash
+clawdbot logs
+```
+
+### Restart Clawdbot
+
+```bash
+# Stop it
+pkill -f "clawdbot gateway"
+
+# Start it again
+nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
+```
+
+### Manage Gateway Service (If Using Daemon Mode)
+
+If you installed clawdbot as a daemon service:
+
+```bash
+# Check service status
+systemctl --user status clawdbot-gateway.service
+
+# Stop service
+systemctl --user stop clawdbot-gateway.service
+
+# Start service
+systemctl --user start clawdbot-gateway.service
+
+# Restart service
+systemctl --user restart clawdbot-gateway.service
+
+# View service logs
+journalctl --user -u clawdbot-gateway.service -f
+```
+
+### Check Health
+
+```bash
+clawdbot health
+```
+
+If it shows "no auth configured", re-run `clawdbot onboard` to set up authentication.
+
+---
+
+## Part 7: Upgrade Instance (If Too Slow)
+
+If t3.micro feels slow, upgrade to t3.small (~$15/month):
+
+### Step 7.1: Stop the Instance
+
+1. Go to EC2 Console → Instances
+2. Select your instance
+3. Tap **"Instance state"** → **"Stop instance"**
+4. Wait for state to show "Stopped"
+
+### Step 7.2: Change Instance Type
+
+1. With instance selected, tap **"Actions"** → **"Instance settings"** → **"Change instance type"**
+2. Select **`t3.small`**
+3. Tap **"Apply"**
+
+### Step 7.3: Start the Instance
+
+1. Tap **"Instance state"** → **"Start instance"**
+2. Wait for "Running" status
+3. Reconnect via Instance Connect
+4. Restart Clawdbot: `nohup clawdbot gateway > ~/clawdbot.log 2>&1 &`
+
+> **Note:** Your public IP address may change after stopping/starting. This doesn't affect WhatsApp (it connects outbound).
+
+---
+
+## Part 8: Panic Button (Emergency Shutdown)
+
+If something goes wrong or you want to stop all charges:
+
+### Option A: Stop Instance (Pause - ~$1/month for storage only)
+
+1. EC2 Console → Instances
+2. Select your instance
+3. **Instance state** → **Stop instance**
+
+Your data is saved. Restart anytime.
+
+### Option B: Terminate Instance (Delete Everything - $0/month)
+
+**This deletes everything permanently!**
+
+1. EC2 Console → Instances
+2. Select your instance
+3. **Instance state** → **Terminate instance**
+4. Confirm termination
+
+### Check For Charges
+
+**AWS charges:** `https://console.aws.amazon.com/billing/`
+
+**Anthropic charges:** `https://console.anthropic.com/settings/billing`
+
+---
+
+## Part 9: Tips for Productivity
+
+### Taking Notes
+
+Send messages to Clawdbot like:
+- "Remember that my TikTok content pillars are fitness, nutrition, and mindset"
+- "Save this newsletter idea: weekly roundup of AI tools"
+- "What notes have I saved about newsletters?"
+
+### Getting Content Ideas
+
+- "Search the web for trending TikTok topics in fitness"
+- "What are the top newsletter formats for creators in 2025?"
+- "Give me 5 hook ideas for a TikTok about morning routines"
+
+### Drafting Scripts
+
+- "Write a 60-second TikTok script about the benefits of cold showers"
+- "Make it more casual and funny"
+- "Shorter - aim for 30 seconds"
+
+---
+
+## Troubleshooting
+
+### "Connection refused" or Instance Connect doesn't work
+
+- Wait 5 minutes after launch for the instance to fully start
+- Check that the instance state is "Running"
+- Verify security group allows SSH (port 22) from 0.0.0.0/0
+
+### "node: command not found"
+
+The startup script may still be running. Check status:
+
+```bash
+cat /var/log/user-data.log
+```
+
+Wait for "Base setup complete" message.
+
+### "clawdbot: command not found"
+
+The installer adds clawdbot to your PATH. Try:
+
+```bash
+source ~/.bashrc
+```
+
+Or run the installer again:
+
+```bash
+curl -fsSL https://clawd.bot/install.sh | bash
+```
+
+### WhatsApp Pairing Fails
+
+1. Make sure the gateway is NOT running when you pair
+2. Stop it: `pkill -f "clawdbot gateway"`
+3. Try pairing again: `clawdbot channels login`
+4. Use the phone number method if QR doesn't work
+5. Check connection status: `clawdbot channels status`
+
+### Clawdbot Doesn't Respond to Messages
+
+1. Check it's running: `pgrep -f "clawdbot gateway"`
+2. Check health: `clawdbot health`
+3. Check logs: `tail -50 ~/clawdbot.log`
+4. Look for "no auth configured" - re-run `clawdbot onboard` if needed
+5. Check Anthropic billing - you may be out of credits
+
+### Authentication Issues
+
+**If using Claude Pro (OAuth):**
+
+Re-run the login flow:
+```bash
+clawdbot models auth login --provider anthropic
+```
+
+**If using API Key:**
+
+Update your API key by re-running onboarding:
+```bash
+clawdbot onboard
+```
+
+Or set it directly:
+```bash
+export ANTHROPIC_API_KEY="sk-ant-your-new-key"
+clawdbot gateway
+```
+
+**Check auth status:**
+```bash
+clawdbot health
+clawdbot models status
+```
+
+**Diagnose configuration issues:**
+```bash
+clawdbot doctor
+```
+
+**Check WhatsApp connection health:**
+```bash
+clawdbot channels status
+```
+
+### Ran Out of Storage
+
+Check disk usage:
+```bash
+df -h
+```
+
+If `/` is over 90%, clean up:
+```bash
+rm -rf ~/.npm/_cacache
+```
+
+### Gateway Crashes or Restarts Unexpectedly
+
+If clawdbot crashes with "JavaScript heap out of memory" errors:
+
+1. Check available memory: `free -h`
+2. If memory is low, upgrade to t3.small (Part 7) for 2GB RAM
+3. Optional: Reduce memory usage by disabling browser automation (disabled by default)
+4. Check logs for OOM messages: `dmesg | grep -i "out of memory"`
+
+### Gateway Stops After Disconnecting
+
+If the gateway stops when you disconnect from EC2 Instance Connect:
+
+1. Enable lingering: `sudo loginctl enable-linger "$USER"`
+2. Verify lingering: `loginctl show-user "$USER" | grep Linger`
+3. Restart the service: `systemctl --user start clawdbot-gateway.service`
+
+If lingering wasn't enabled, you need to reconnect and start the service again.
+
+---
+
+## Appendix A: Library Computer Setup (Alternative)
+
+> **Security Warning:** Signing into AWS from a public computer is risky. Only do this if absolutely necessary, and **sign out completely** when done.
+
+If you have temporary access to a library computer:
+
+1. Use a **private/incognito browser window**
+2. Follow Parts 2-5 as written (larger screen makes it easier)
+3. When done:
+   - Sign out of AWS completely
+   - Sign out of Anthropic console
+   - Close all incognito windows
+   - Clear browser history if possible
+4. Later, you can manage everything from your Android phone
+
+---
+
+## Quick Reference Card
+
+| Task | Command |
+|------|---------|
+| Connect to server | EC2 Console → Instances → Select → Connect → EC2 Instance Connect |
+| Check if running | `pgrep -f "clawdbot gateway"` or `clawdbot status` |
+| View logs | `tail -100 ~/clawdbot.log` or `clawdbot logs` |
+| Start gateway | `nohup clawdbot gateway > ~/clawdbot.log 2>&1 &` |
+| Start as service | `clawdbot onboard --install-daemon` |
+| Manage service (daemon) | `systemctl --user [start|stop|status] clawdbot-gateway.service` |
+| Stop gateway | `pkill -f "clawdbot gateway"` |
+| Health check | `clawdbot health` |
+| Diagnose issues | `clawdbot doctor` |
+| Re-pair WhatsApp | Stop gateway first, then `clawdbot channels login` |
+| WhatsApp status | `clawdbot channels status` |
+| Update config | `clawdbot onboard` |
+| Emergency stop | EC2 Console → Instance state → Stop instance |
+| Delete everything | EC2 Console → Instance state → Terminate instance |
+
+---
+
+*Last updated: 2026-01-25*
+*Guide version: 2.1*
