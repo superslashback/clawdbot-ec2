@@ -80,6 +80,9 @@ You'll do this from your phone's browser.
 
 1. Open Chrome on your Android
 2. Go to: `https://console.aws.amazon.com/ec2`
+
+   > ⚠️ **If you have the AWS Console Android app installed:** Uninstall it first, or use a different browser. The app will intercept this link but cannot create EC2 instances - you need the full web console.
+
 3. Sign in if prompted
 4. **Important:** Check the region in the top-right corner. Pick one close to you:
    - US East (N. Virginia) - `us-east-1`
@@ -172,7 +175,7 @@ echo "Run 'clawdbot' installation manually after connecting"
 
 ### Step 2.4: Launch!
 
-1. Review the **Summary** panel on the right
+1. Review the **Summary** panel (on the right on desktop, at the bottom on mobile)
 2. Tap **"Launch instance"**
 3. Wait for "Success" message
 4. Tap **"View all instances"**
