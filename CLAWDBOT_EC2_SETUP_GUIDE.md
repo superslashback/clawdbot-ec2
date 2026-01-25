@@ -238,7 +238,24 @@ cat /var/log/user-data.log
 
 Now we'll install and configure Clawdbot.
 
-### Step 4.1: Install Clawdbot
+### Step 4.1: Add Swap Space (Required for t3.micro)
+
+If you're on **t3.micro** (1GB RAM), you MUST add swap space or the installer will be killed by the out-of-memory (OOM) killer. Skip this step if you're on t3.small or larger.
+
+```bash
+# Create 2GB swap file
+sudo dd if=/dev/zero of=/swapfile bs=128M count=16
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+
+# Verify swap is active (should show ~2Gi swap)
+free -h
+```
+
+> **Why?** The installer compiles native modules (like image processing libraries) which need more than 1GB RAM. Swap provides overflow space on disk.
+
+### Step 4.2: Install Clawdbot
 
 Run the official installer:
 
@@ -246,9 +263,9 @@ Run the official installer:
 curl -fsSL https://clawd.bot/install.sh | bash
 ```
 
-This takes 2-3 minutes. Wait for it to complete.
+This takes 2-3 minutes on t3.small, or **5-10 minutes on t3.micro** (swap is slower than RAM). Wait for it to complete.
 
-### Step 4.2: Run the Setup Wizard
+### Step 4.3: Run the Setup Wizard
 
 Start the onboarding wizard:
 
@@ -276,7 +293,7 @@ The wizard will guide you through setup. When it asks about authentication:
 
 After authentication, follow the remaining prompts (workspace location, etc.)
 
-### Step 4.3: Start the Gateway
+### Step 4.4: Start the Gateway
 
 After onboarding completes, start Clawdbot:
 
