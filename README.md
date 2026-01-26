@@ -15,82 +15,95 @@ This guide is written for people with **only an Android phone** - no laptop requ
 | Component | Cheapest | Best Experience |
 |-----------|----------|-----------------|
 | **AWS EC2** | $0/month (t3.micro, free tier) | ~$15/month (t3.small) |
-| **AI Model** | $0/month (OpenRouter free) | $20/month (Claude Pro) |
+| **AI Model** | $0/month (free tier options) | $20/month (Claude Pro) |
 | **Total** | **$0/month** | ~$35/month |
 
-> **Free tier note:** AWS t3.micro is free for 12 months. OpenRouter's free tier has no expiration but is limited to 50 requests/day.
+> **Free tier note:** AWS t3.micro is free for 12 months. Multiple AI providers offer free tiers - see options below.
 
 ## Quick Start (Cheapest Path)
 
-For the absolute cheapest setup ($0/month), use **OpenRouter's free tier**:
-- 50 requests/day (resets daily)
-- Access to Llama 3.3 70B, DeepSeek R1, Gemma 3
+For the absolute cheapest setup ($0/month), use **Google AI Studio (Gemini)**:
+- **500 requests/day** with Gemini 2.5 Flash (10x more than alternatives)
+- High-quality reasoning and generation
 - No credit card required
+- Just need a Google account
 
 [**→ Start with CLAWDBOT_EC2_SETUP_GUIDE.md**](CLAWDBOT_EC2_SETUP_GUIDE.md)
 
-During setup, select **OpenRouter** as your model provider.
+During setup, select **Google** as your model provider and follow the Gemini setup instructions in Part 1.
 
 ---
 
 ## Free AI Model Options
 
-<details>
-<summary><b>OpenRouter (Recommended Free Option)</b></summary>
+<details open>
+<summary><b>🥇 Google AI Studio - Gemini (Recommended)</b></summary>
 
-**Limits:** 50 requests/day, resets daily
-**Models:** Llama 3.3 70B, DeepSeek R1, Gemma 3, Mistral Small 3.1
-**Signup:** https://openrouter.ai (no credit card)
+**Free Tier Limits (January 2026):**
 
-Best for: Daily casual use, testing, budget-conscious users
+| Model | Requests/Day | Best For |
+|-------|--------------|----------|
+| **Gemini 2.5 Flash** | 500/day | General use, fast responses |
+| Gemini 2.5 Flash-Lite | 1,000/day | High-throughput tasks |
+| Gemini 2.5 Pro | 100/day | Complex reasoning |
 
-**Clawdbot setup:**
-- Select "OpenRouter" as model provider during onboard
-- Create free account at openrouter.ai
-- Copy API key to clawdbot
+**Signup:** https://aistudio.google.com (Google account required, no credit card)
 
-</details>
+**Why Gemini is the best free option:**
+- 10x more daily requests than most alternatives
+- High-quality reasoning comparable to paid models
+- Google account = instant access
+- 1 million token context window
 
-<details>
-<summary><b>Google AI Studio (Gemini)</b></summary>
+**Important notes:**
+- Free tier NOT available in EU/UK/Switzerland (requires paid tier)
+- Data may be used for training (check Google's current policies)
+- No built-in web search - install `bird` and `blogwatcher` skills
 
-**Limits:** Gemini 3 Flash: 20 req/day | Gemma models: 14,400 req/day
-**Signup:** https://aistudio.google.com (Google account required)
-
-Best for: Higher daily limits with Gemma models
-
-**Note:** Data may be used for training outside UK/EU. Check Google's current data policies.
-
-**Clawdbot setup:**
-- Select "Google" as model provider during onboard
-- Get API key from AI Studio console
+**Clawdbot setup:** See [Part 1, Option C in the Setup Guide](CLAWDBOT_EC2_SETUP_GUIDE.md#option-c-google-ai-studio-gemini---free)
 
 </details>
 
 <details>
-<summary><b>Groq (Fastest Free Option)</b></summary>
+<summary><b>🥈 Groq (Fastest Inference)</b></summary>
 
-**Limits:** Llama 3.3 70B: 1,000 req/day | Llama 3.1 8B: 14,400 req/day
-**Signup:** https://console.groq.com (free account)
+**Free Tier Limits:**
 
-Best for: Fast responses, high volume with smaller models
+| Model | Requests/Day | Tokens/Day |
+|-------|--------------|------------|
+| **Llama 3.3 70B** | 1,000/day | 100K |
+| Llama 3.1 8B | 14,400/day | 500K |
+| Llama 4 Scout 17B | 1,000/day | 500K |
+| Qwen3-32B | 1,000/day | 500K |
+
+**Signup:** https://console.groq.com (no credit card)
+
+**Why Groq:**
+- Fastest inference speeds (custom LPU chips)
+- Good variety of open-source models
+- Generous token limits
 
 **Clawdbot setup:**
-- May need to configure manually via environment variable
-- `export GROQ_API_KEY=your-key`
+- Currently requires manual environment variable configuration
+- `export GROQ_API_KEY=your-key-here`
+- May not be listed in onboard menu
 
 </details>
 
 <details>
-<summary><b>DeepSeek (Cheapest Paid)</b></summary>
+<summary><b>🥉 DeepSeek (Best Value After Trial)</b></summary>
 
-**Free:** 5 million tokens on signup (valid 30 days)
-**After:** ~$0.28-0.42 per million tokens (extremely cheap)
-**Signup:** https://platform.deepseek.com
+**Free:** 5 million tokens on signup (~$8 value, valid 30 days)
+**After trial:** $0.28/M input, $0.42/M output (95% cheaper than GPT-4)
 
-Best for: Heavy users who want near-free pricing long-term
+**Signup:** https://platform.deepseek.com (no credit card for trial)
 
-Processing 1M input + 1M output tokens costs only ~$0.70 total.
+**Why DeepSeek:**
+- Extremely cheap after trial expires
+- Strong reasoning with DeepSeek V3
+- Good for heavy users on a budget
+
+**Clawdbot setup:** See [Part 1, Option D in the Setup Guide](CLAWDBOT_EC2_SETUP_GUIDE.md#option-d-deepseek---free-trial) (coming soon)
 
 </details>
 
@@ -175,7 +188,7 @@ Get a Brave Search API key at: https://brave.com/search/api/
 
 - An Android phone with Chrome and WhatsApp
 - An AWS account (free to create)
-- One of: OpenRouter account (free), Google AI Studio account (free), or Claude Pro subscription ($20/month)
+- One of: Google AI Studio account (free, recommended), Groq account (free), or Claude Pro subscription ($20/month)
 
 ## Time
 
@@ -308,9 +321,10 @@ flowchart LR
 ## Sources
 
 - [Free LLM API Resources](https://github.com/cheahjs/free-llm-api-resources) - Maintained list of free LLM options
-- [OpenRouter](https://openrouter.ai) - Free tier with multiple models
-- [Google AI Studio](https://aistudio.google.com) - Gemini free access
+- [Google AI Studio](https://aistudio.google.com) - Gemini free access (recommended)
+- [Groq Console](https://console.groq.com) - Fast inference with free tier
 - [DeepSeek Pricing](https://api-docs.deepseek.com/quick_start/pricing) - Ultra-low-cost API
+- [Gemini API Rate Limits](https://ai.google.dev/gemini-api/docs/rate-limits) - Official rate limit documentation
 
 ---
 

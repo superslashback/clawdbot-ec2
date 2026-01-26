@@ -13,17 +13,19 @@
 Before starting, confirm you have:
 
 - [ ] **AWS Account** - Already created and verified (you can sign into console.aws.amazon.com)
-- [ ] **Claude Access** - Either:
-  - Claude Pro subscription ($20/month flat) at claude.ai, OR
+- [ ] **AI Model Access** - One of:
+  - **Google AI Studio (FREE, recommended)** - Just need a Google account at aistudio.google.com
+  - Claude Pro subscription ($20/month flat) at claude.ai
   - Anthropic API account (pay-per-use) at console.anthropic.com
+  - DeepSeek account (5M free tokens) at platform.deepseek.com
 - [ ] **WhatsApp** - Installed on your Android phone with an active number
 - [ ] **Chrome Browser** - On your Android phone
 
 ---
 
-## Part 1: Choose Your Claude Authentication
+## Part 1: Choose Your AI Model
 
-Clawdbot needs access to Claude. You have two options:
+Clawdbot supports multiple AI providers. Choose based on your budget:
 
 ### Option A: Claude Pro Subscription (Recommended - Flat $20/month)
 
@@ -69,6 +71,68 @@ New Anthropic accounts may have free credits. If not:
 1. Go to: `https://console.anthropic.com/settings/billing`
 2. Add a payment method
 3. Add credits ($5-10 is enough to start)
+
+---
+
+### Option C: Google AI Studio (Gemini) - FREE {#option-c-google-ai-studio-gemini---free}
+
+**The best free option.** Google AI Studio provides generous free tier access to Gemini models:
+
+| Model | Free Requests/Day | Best For |
+|-------|-------------------|----------|
+| **Gemini 2.5 Flash** | 500/day | General use (recommended) |
+| Gemini 2.5 Flash-Lite | 1,000/day | High-volume, simpler tasks |
+| Gemini 2.5 Pro | 100/day | Complex reasoning |
+
+**Pros:** Completely free, no credit card required, high daily limits
+**Cons:** No built-in web search (need to install skills), not available in EU/UK/Switzerland
+
+#### Step 1.4: Create Google AI Studio Account
+
+1. On your phone, open Chrome
+2. Go to: `https://aistudio.google.com`
+3. Sign in with your Google account (or create one)
+4. Accept the terms of service
+
+#### Step 1.5: Get Your API Key
+
+1. Once signed in, look for **"Get API key"** button (top-left or in sidebar)
+2. Tap **"Create API key"**
+3. Select **"Create API key in new project"** (recommended)
+4. Wait a few seconds for the key to generate
+5. **IMPORTANT:** Copy the API key immediately - it starts with `AIza`
+6. Save it somewhere safe (email it to yourself or paste in a secure note)
+
+> ⚠️ **SECURITY WARNING:** This API key is like a password. Don't share it with anyone. Don't post it online.
+
+#### Step 1.6: Verify Your Key (Optional)
+
+You can test your key works by visiting the API key management page:
+1. Go to: `https://aistudio.google.com/apikey`
+2. Your key should be listed there
+3. You can see usage stats and manage keys from this page
+
+**Important regional note:** Free tier is NOT available for apps serving users in EU, UK, or Switzerland. If you're in these regions, you'll need to set up billing or use a different provider.
+
+Skip to Part 2 - you'll enter the API key during clawdbot setup (Part 4, Step 4.3).
+
+---
+
+### Option D: DeepSeek - Free Trial {#option-d-deepseek---free-trial}
+
+DeepSeek offers 5 million free tokens on signup (~$8 value, valid 30 days).
+
+**Pros:** Strong reasoning model, extremely cheap after trial ($0.28/M tokens)
+**Cons:** 30-day trial limit, then requires payment
+
+#### Step 1.7: Create DeepSeek Account
+
+1. Go to: `https://platform.deepseek.com`
+2. Sign up for an account
+3. You'll receive 5 million free tokens automatically
+4. Navigate to API Keys section to create a key
+
+*Detailed clawdbot configuration for DeepSeek coming in a future guide update.*
 
 ---
 
@@ -273,21 +337,57 @@ Start the onboarding wizard:
 clawdbot onboard
 ```
 
-The wizard will guide you through setup. When it asks about authentication:
+The wizard will guide you through setup. When it asks about the model/auth provider:
 
 #### If you chose Option A (Claude Pro subscription):
 
-1. Select **OAuth** or **Login** when prompted for auth method
-2. A URL will appear - you may need to open it in your phone's browser
-3. Log into your claude.ai account
-4. Authorize the connection
-5. Return to the terminal - it should show success
+1. Select **Anthropic** when prompted for model provider
+2. Select **Anthropic token** auth method
+3. A URL will appear - you may need to open it in your phone's browser
+4. Log into your claude.ai account
+5. Authorize the connection
+6. Return to the terminal - it should show success
 
-#### If you chose Option B (API Key):
+#### If you chose Option B (Anthropic API Key):
 
-1. Select **API Key** when prompted for auth method
-2. Paste your Anthropic API key (the `sk-ant-...` key from Part 1)
-3. Follow the remaining prompts
+1. Select **Anthropic** when prompted for model provider
+2. Select **Anthropic API key** auth method
+3. Paste your Anthropic API key (the `sk-ant-...` key from Part 1)
+4. Follow the remaining prompts
+
+#### If you chose Option C (Google AI Studio / Gemini) - RECOMMENDED FREE:
+
+1. Select **Google** when prompted for model provider:
+   ```
+   ◆ Model/auth provider
+     ○ OpenAI
+     ○ Anthropic
+     ○ MiniMax
+     ○ Qwen
+     ○ Synthetic
+     ○ Venice AI
+     ● Google              ← SELECT THIS
+     ○ Copilot
+     ...
+   ```
+
+2. When prompted for authentication, choose **API key** method
+
+3. Paste your Google AI Studio API key (the `AIza...` key from Step 1.5)
+
+4. When prompted for default model, select **Gemini 2.5 Flash** (recommended):
+   ```
+   ◆ Default model
+     ○ gemini-2.5-pro          ← 100 req/day, complex tasks
+     ● gemini-2.5-flash        ← 500 req/day, RECOMMENDED
+     ○ gemini-2.5-flash-lite   ← 1,000 req/day, simpler tasks
+   ```
+
+5. **IMPORTANT - Install skills for web search:**
+   When prompted about skills, install these (Gemini has no built-in web search):
+   - `bird` - for X/Twitter trending topics
+   - `blogwatcher` - for RSS/blog monitoring
+   - `summarize` - for content summarization
 
 > **Tip for mobile:** When pasting, long-press in the terminal and select "Paste"
 
@@ -746,14 +846,14 @@ The default `/home/ec2-user/clawd` works fine. Only change if you have specific 
 ```
 ◆ Model/auth provider
   ○ OpenAI
-  ● Anthropic (Claude Code CLI + API key)  ← For Claude Pro or API
+  ○ Anthropic (Claude Code CLI + API key)  ← For Claude Pro or API ($20/mo or pay-per-use)
   ○ MiniMax
   ○ Qwen
   ○ Synthetic
   ○ Venice AI
-  ○ Google
+  ● Google              ← RECOMMENDED FREE: 500 req/day with Gemini 2.5 Flash
   ○ Copilot
-  ○ OpenRouter          ← FREE TIER: 50 req/day, DeepSeek R1, Llama 3.3
+  ○ OpenRouter
   ○ Vercel AI Gateway
   ○ Moonshot AI
   ○ Z.AI (GLM 4.7)
@@ -761,7 +861,31 @@ The default `/home/ec2-user/clawd` works fine. Only change if you have specific 
   ○ Skip for now
 ```
 
-Select **Anthropic** for Claude. **OpenRouter** offers a free tier (50 requests/day) if you want to test without payment.
+**Recommended:** Select **Google** for the best free tier (500 requests/day with Gemini 2.5 Flash). Select **Anthropic** if you have Claude Pro or prefer pay-per-use.
+
+### Google Auth Method
+
+If you select Google, you'll see:
+
+```
+◆ Google auth method
+  ● API key (aistudio.google.com)  ← Recommended, paste your AIza... key
+  ○ OAuth (google-gemini-cli plugin)
+  ○ Back
+```
+
+**Recommended:** Use **API key** method - it's simpler and more reliable. The OAuth/plugin method has known issues with tool calls (GitHub issue #756).
+
+### Google Model Selection
+
+```
+◆ Default model
+  ○ gemini-2.5-pro           ← 100 req/day, complex reasoning
+  ● gemini-2.5-flash         ← 500 req/day, RECOMMENDED balance
+  ○ gemini-2.5-flash-lite    ← 1,000 req/day, simpler tasks
+```
+
+**Recommendation:** `gemini-2.5-flash` for most users. Good balance of capability and generous daily limit.
 
 ### Anthropic Auth Method
 
@@ -904,9 +1028,34 @@ Skip these skills - Claude has **built-in web search**:
 
 Claude's WebSearch tool is built into Claude Code infrastructure, so these skills are redundant.
 
-#### DeepSeek / Gemini / Other Models (via OpenRouter)
+#### Google Gemini (Free Tier Users - IMPORTANT)
 
-**Install these skills** - they fill critical gaps:
+**You MUST install these skills** - Gemini has NO built-in web search:
+
+| Skill | Purpose | Why Essential |
+|-------|---------|---------------|
+| `bird` | X/Twitter trending topics | **No web search** - this is your only real-time data source |
+| `blogwatcher` | RSS/blog monitoring | **No web search** - monitor news without manual checking |
+| `summarize` | Content summarization | Enhances long document handling |
+
+**How to install during onboard:**
+```
+◆ Install recommended skills?
+  ● Yes  ← Select this
+
+◆ Select skills to install:
+  [x] bird
+  [x] blogwatcher
+  [x] summarize
+  [ ] himalaya        ← Optional: email client
+  [ ] nano-pdf        ← Optional: PDF processing
+```
+
+**Why this matters:** Without these skills, your Gemini-powered assistant cannot access real-time information from the web. It will only know information from its training data.
+
+#### DeepSeek / Groq / Other Models
+
+**Install the same skills as Gemini** - most alternative providers lack built-in web search:
 
 | Skill | Purpose | Why needed |
 |-------|---------|------------|
@@ -914,7 +1063,7 @@ Claude's WebSearch tool is built into Claude Code infrastructure, so these skill
 | `blogwatcher` | RSS/blog monitoring | No built-in web search |
 | `summarize` | Content summarization | Enhances capability |
 
-OpenRouter proxies the model but doesn't inject additional tools. These skills provide the CLI utilities that fetch real-time data.
+These skills provide CLI utilities that fetch real-time data, compensating for the lack of native web search.
 
 #### Light vs Heavy Skills (t3.micro considerations)
 
@@ -1032,4 +1181,4 @@ The bot works without identity setup - it just won't have personalized context. 
 ---
 
 *Last updated: 2026-01-25*
-*Guide version: 2.3*
+*Guide version: 2.4 - Added Google AI Studio (Gemini) free tier instructions*
