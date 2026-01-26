@@ -27,7 +27,8 @@ Before starting, confirm you have:
 
 Clawdbot supports multiple AI providers. Choose based on your budget:
 
-### Option A: Claude Pro Subscription (Recommended - Flat $20/month)
+<details>
+<summary><b>Option A: Claude Pro Subscription (Flat $20/month)</b></summary>
 
 If you have a Claude Pro or Claude Max subscription at claude.ai, you can use OAuth login. **No API key needed.**
 
@@ -38,9 +39,10 @@ If you have a Claude Pro or Claude Max subscription at claude.ai, you can use OA
 
 Skip to Part 2 - you'll authenticate during clawdbot setup.
 
----
+</details>
 
-### Option B: Anthropic API Key (Pay-Per-Use)
+<details>
+<summary><b>Option B: Anthropic API Key (Pay-Per-Use)</b></summary>
 
 If you prefer pay-as-you-go pricing, create an API key.
 
@@ -65,11 +67,9 @@ If you prefer pay-as-you-go pricing, create an API key.
 
 > ⚠️ **SECURITY WARNING:** This API key is like a password.
 > - **Don't share it** with anyone or post it online
-> - **Don't paste it on command line** directly (e.g., `ANTHROPIC_API_KEY="sk-ant-..." clawdbot gateway`) - it gets saved to bash history
+> - **Don't paste it on command line** directly - it gets saved to bash history
 > - **Don't commit it to git** - add `.env` to your `.gitignore`
 > - **If exposed:** Immediately delete the key in your Anthropic console and create a new one
->
-> The clawdbot setup wizard stores your key securely in `~/.clawdbot/` - you only need to enter it once.
 
 #### Step 1.3: Add Credits (If Needed)
 
@@ -78,9 +78,10 @@ New Anthropic accounts may have free credits. If not:
 2. Add a payment method
 3. Add credits ($5-10 is enough to start)
 
----
+</details>
 
-### Option C: Google AI Studio (Gemini) - FREE {#option-c-google-ai-studio-gemini---free}
+<details open>
+<summary><b>Option C: Google AI Studio - Gemini (FREE, Recommended)</b></summary>
 
 **The best free option.** Google AI Studio provides generous free tier access to Gemini models:
 
@@ -111,11 +112,9 @@ New Anthropic accounts may have free credits. If not:
 
 > ⚠️ **SECURITY WARNING:** This API key is like a password.
 > - **Don't share it** with anyone or post it online
-> - **Don't paste it on command line** directly (e.g., `GOOGLE_API_KEY="AIza..." clawdbot gateway`) - it gets saved to bash history
+> - **Don't paste it on command line** directly - it gets saved to bash history
 > - **Don't commit it to git** - add `.env` to your `.gitignore`
 > - **If exposed:** Immediately delete the key in Google AI Studio and create a new one
->
-> The clawdbot setup wizard stores your key securely in `~/.clawdbot/` - you only need to enter it once.
 
 #### Step 1.6: Verify Your Key (Optional)
 
@@ -128,9 +127,10 @@ You can test your key works by visiting the API key management page:
 
 Skip to Part 2 - you'll enter the API key during clawdbot setup (Part 4, Step 4.3).
 
----
+</details>
 
-### Option D: DeepSeek - Free Trial {#option-d-deepseek---free-trial}
+<details>
+<summary><b>Option D: DeepSeek - Free Trial</b></summary>
 
 DeepSeek offers 5 million free tokens on signup (~$8 value, valid 30 days).
 
@@ -146,13 +146,16 @@ DeepSeek offers 5 million free tokens on signup (~$8 value, valid 30 days).
 
 *Detailed clawdbot configuration for DeepSeek coming in a future guide update.*
 
+</details>
+
 ---
 
 ## Part 2: Launch Your EC2 Instance
 
 You'll do this from your phone's browser.
 
-### Step 2.1: Open EC2 Console
+<details>
+<summary><b>Step 2.1: Open EC2 Console</b></summary>
 
 1. Open Chrome on your Android
 2. Go to: `https://console.aws.amazon.com/ec2`
@@ -167,13 +170,19 @@ You'll do this from your phone's browser.
 
    > Remember your region! You'll need it later.
 
-### Step 2.2: Launch Instance
+</details>
+
+<details>
+<summary><b>Step 2.2: Launch Instance</b></summary>
 
 1. Tap the hamburger menu (☰) if on mobile view
 2. Tap **"Instances"** in the left sidebar
 3. Tap **"Launch instances"** (orange button)
 
-### Step 2.3: Configure Instance
+</details>
+
+<details open>
+<summary><b>Step 2.3: Configure Instance</b></summary>
 
 Fill in these settings exactly:
 
@@ -273,14 +282,20 @@ echo "Base setup complete at $(date)"
 echo "Run 'clawdbot' installation manually after connecting"
 ```
 
-### Step 2.4: Launch!
+</details>
+
+<details>
+<summary><b>Step 2.4: Launch!</b></summary>
 
 1. Review the **Summary** panel (on the right on desktop, at the bottom on mobile)
 2. Tap **"Launch instance"**
 3. Wait for "Success" message
 4. Tap **"View all instances"**
 
-### Step 2.5: Wait for Instance to Start
+</details>
+
+<details>
+<summary><b>Step 2.5: Wait for Instance to Start</b></summary>
 
 1. Your instance will show "Pending" status
 2. Wait 2-3 minutes until it shows **"Running"**
@@ -291,6 +306,8 @@ echo "Run 'clawdbot' installation manually after connecting"
 - Instance state shows "Running" in EC2 console
 - Instance has a Public IPv4 address assigned
 - Status checks show "2/2 checks passed"
+
+</details>
 
 ---
 
@@ -312,7 +329,8 @@ We'll use EC2 Instance Connect - it works directly in your browser, no SSH keys 
 >
 > If you accidentally use CloudShell (the navbar icon), any installation will be on the wrong machine and won't work.
 
-### Step 3.1: Open Connection
+<details>
+<summary><b>Step 3.1: Open Connection</b></summary>
 
 1. In the EC2 Instances list, tap your instance's checkbox
 2. Tap **"Connect"** button at the top
@@ -326,7 +344,10 @@ A new browser tab opens with a terminal. You're now inside your server!
 
 > **Copy/Paste Tip:** On mobile or laptop, use **right-click > Copy** and **right-click > Paste** (or long-press on mobile). Keyboard shortcuts like Ctrl+C may send control characters to the terminal instead of copying.
 
-### Step 3.2: Verify Setup Complete
+</details>
+
+<details>
+<summary><b>Step 3.2: Verify Setup Complete</b></summary>
 
 In the terminal, first check if the user data script is still running:
 
@@ -368,13 +389,16 @@ cat /var/log/user-data.log
 - `node --version` returns `v22.x.x` or similar
 - Terminal responds to commands
 
+</details>
+
 ---
 
 ## Part 4: Install Clawdbot
 
 Now we'll install and configure Clawdbot.
 
-### Step 4.1: Add Swap Space (Required for t3.micro)
+<details>
+<summary><b>Step 4.1: Add Swap Space (Required for t3.micro)</b></summary>
 
 If you're on **t3.micro** (1GB RAM), you MUST add swap space or the installer will be killed by the out-of-memory (OOM) killer. Skip this step if you're on t3.small or larger.
 
@@ -402,7 +426,10 @@ free -h
 
 > **Why 4GB?** The installer compiles native modules which can spike memory usage. 4GB swap provides enough headroom for reliable installation on t3.micro.
 
-### Step 4.2: Install Clawdbot
+</details>
+
+<details>
+<summary><b>Step 4.2: Install Clawdbot</b></summary>
 
 Run the official installer:
 
@@ -419,7 +446,10 @@ This takes 2-3 minutes on t3.small, or **5-10 minutes on t3.micro** (swap is slo
 >
 > **If your browser tab disconnects:** Don't panic. Reconnect and run `clawdbot --version`. If it returns a version number, the install completed successfully. If "command not found", check if the install is still running with `ps aux | grep npm` before retrying.
 
-### Step 4.3: Run the Setup Wizard
+</details>
+
+<details open>
+<summary><b>Step 4.3: Run the Setup Wizard</b></summary>
 
 Start the onboarding wizard:
 
@@ -483,7 +513,10 @@ The wizard will guide you through setup. When it asks about the model/auth provi
 
 After authentication, follow the remaining prompts (workspace location, etc.)
 
-### Step 4.4: Start the Gateway
+</details>
+
+<details>
+<summary><b>Step 4.4: Start the Gateway</b></summary>
 
 After onboarding completes, start Clawdbot:
 
@@ -495,8 +528,10 @@ You should see messages about the gateway starting. Keep this terminal open for 
 
 **✓ Part 4 Success Criteria:**
 - `clawdbot --version` returns a version number
-- Swap is active: `free -h` shows ~2Gi swap
+- Swap is active: `free -h` shows ~4Gi swap
 - Setup wizard completed without errors
+
+</details>
 
 ---
 
@@ -504,7 +539,8 @@ You should see messages about the gateway starting. Keep this terminal open for 
 
 Now let's connect your WhatsApp to Clawdbot.
 
-### Step 5.1: Start WhatsApp Pairing
+<details>
+<summary><b>Step 5.1: Start WhatsApp Pairing</b></summary>
 
 If the gateway is running, you must stop it first before pairing:
 
@@ -544,7 +580,10 @@ Enter your phone number as digits only, starting with country code:
 
 > **Tip:** Unsure of your country code? Search "country code [your country]" or check your phone's WhatsApp settings.
 
-### Step 5.2: Link with Phone Number (Recommended for Single Device)
+</details>
+
+<details open>
+<summary><b>Step 5.2: Link with Phone Number (Recommended for Single Device)</b></summary>
 
 > **WhatsApp version note:** "Link with phone number" requires WhatsApp 2.23.x or later. To check: WhatsApp → Settings → Help → App info. Update from your app store if needed.
 
@@ -569,7 +608,10 @@ Now, on the same phone:
 8. Tap **"Link with phone number instead"** (below the camera)
 9. Enter the **8-digit code** from the terminal
 
-### Step 5.3: Verify Connection
+</details>
+
+<details>
+<summary><b>Step 5.3: Verify Connection</b></summary>
 
 After entering the code, you should see a success message in the terminal.
 
@@ -599,7 +641,10 @@ You should get a response from Claude!
 
 > **If it shows disconnected:** Just run `clawdbot channels login` again to re-pair.
 
-### Step 5.4: Run Gateway in Background
+</details>
+
+<details>
+<summary><b>Step 5.4: Run Gateway in Background</b></summary>
 
 Now let's run the gateway so it stays running even after you disconnect.
 
@@ -644,6 +689,8 @@ systemctl --user status clawdbot-gateway.service
 - `clawdbot channels status` shows `whatsapp: connected`
 - Gateway is running (daemon or manual)
 - Test message received a response from Claude
+
+</details>
 
 ---
 
@@ -720,20 +767,27 @@ If it shows "no auth configured", re-run `clawdbot onboard` to set up authentica
 
 If t3.micro feels slow, upgrade to t3.small (~$15/month):
 
-### Step 7.1: Stop the Instance
+<details>
+<summary><b>Step 7.1: Stop the Instance</b></summary>
 
 1. Go to EC2 Console → Instances
 2. Select your instance
 3. Tap **"Instance state"** → **"Stop instance"**
 4. Wait for state to show "Stopped"
 
-### Step 7.2: Change Instance Type
+</details>
+
+<details>
+<summary><b>Step 7.2: Change Instance Type</b></summary>
 
 1. With instance selected, tap **"Actions"** → **"Instance settings"** → **"Change instance type"**
 2. Select **`t3.small`**
 3. Tap **"Apply"**
 
-### Step 7.3: Start the Instance
+</details>
+
+<details>
+<summary><b>Step 7.3: Start the Instance</b></summary>
 
 1. Tap **"Instance state"** → **"Start instance"**
 2. Wait for "Running" status
@@ -764,6 +818,8 @@ clawdbot channels status
 Expected: `whatsapp: connected` (may take 30-60 seconds after gateway starts)
 
 > **Note:** Your public IP address may change after stopping/starting. This doesn't affect WhatsApp (it connects outbound).
+
+</details>
 
 ---
 
