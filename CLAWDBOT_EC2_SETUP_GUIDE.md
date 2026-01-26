@@ -669,6 +669,26 @@ If the gateway stops when you disconnect from EC2 Instance Connect:
 
 If lingering wasn't enabled, you need to reconnect and start the service again.
 
+### WhatsApp Self-Messages Are Delayed
+
+If you message your own WhatsApp number to test clawdbot:
+
+- Self-messages ARE delivered to linked devices like clawdbot
+- BUT they have significant delay (~5 minutes)
+- External messages (from other phone numbers) are near-instant
+
+**For faster testing:** Have someone else send you a WhatsApp message instead of messaging yourself.
+
+### WhatsApp "Restart After Pairing" Message
+
+If you see this during WhatsApp setup:
+```
+WhatsApp asked for a restart after pairing (code 515); creds are saved. Restarting connection once…
+✅ Linked after restart; web session ready.
+```
+
+This is **normal behavior** - not an error. WhatsApp's servers request a WebSocket reconnection after new device pairing. Clawdbot handles this automatically.
+
 ---
 
 ## Appendix A: Library Computer Setup (Alternative)
@@ -939,6 +959,55 @@ You may see prompts for API keys even if you skipped skill installation:
 
 Select **No** for both `goplaces` and `local-places` unless you specifically need location-based queries.
 
+### Package Management on Amazon Linux 2023
+
+When skills require dependencies, prefer the native package manager over Homebrew:
+
+```bash
+# Preferred - native package manager
+sudo dnf install <package>
+
+# Alternative - Homebrew (if dnf doesn't have it)
+brew install <package>
+```
+
+**Why prefer dnf:**
+- Pre-installed, no setup needed
+- Optimized for Amazon Linux
+- Lower resource overhead on t3.micro
+
+**Homebrew works but:**
+- Requires separate installation (~10-15 min on t3.micro with swap)
+- Adds disk usage (~1-2GB for base)
+- Same 2GB swap is sufficient if needed
+
+Install Homebrew only if you hit a package that dnf doesn't provide:
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+### Bot Identity Setup Options
+
+After onboarding, the bot asks "Who am I? Who are you?" to personalize its behavior. This writes to an identity file. You can do this setup:
+
+**Option 1: Via TUI (Interactive)**
+```bash
+clawdbot tui
+```
+Answer the bot's questions conversationally. Best for detailed, back-and-forth identity building.
+
+**Option 2: Edit Identity File Directly**
+```bash
+nano ~/.clawdbot/agents/main/identity.md
+```
+Write or paste your identity description directly. Good if you've pre-written your background.
+
+**Option 3: Defer Until Later**
+
+The bot works without identity setup - it just won't have personalized context. Skip for now and return when you have time for a thorough introduction.
+
+**Tip:** A detailed identity helps the bot understand your goals, communication style, and context. Worth spending 10-15 minutes on when you're ready, not rushing through in 2 minutes.
+
 ---
 
 ## Quick Reference Card
@@ -963,4 +1032,4 @@ Select **No** for both `goplaces` and `local-places` unless you specifically nee
 ---
 
 *Last updated: 2026-01-25*
-*Guide version: 2.2*
+*Guide version: 2.3*
