@@ -1,19 +1,168 @@
 # Clawdbot EC2 Setup Guide
 
-**Run your own AI assistant on AWS that you can chat with via WhatsApp.**
+**Run your own AI assistant on AWS that you can chat with via WhatsApp - starting at $0/month.**
 
-This guide is written for people with **only an Android phone** - no laptop required. If you can follow instructions and tap buttons, you can do this.
+This guide is written for people with **only an Android phone** - no laptop required.
 
 ## What You'll Get
 
-- A personal AI assistant (powered by Claude) running 24/7 in the cloud
+- A personal AI assistant running 24/7 in the cloud
 - Chat with it through WhatsApp - just like texting a friend
 - Take notes, brainstorm ideas, get help with writing, ask questions
 
 ## Cost
 
-- **AWS:** ~$0-5/month (t3.micro is free-tier eligible for 12 months)
-- **Claude:** $20/month flat (Claude Pro) OR pay-per-use with Anthropic API
+| Component | Cheapest | Best Experience |
+|-----------|----------|-----------------|
+| **AWS EC2** | $0/month (t3.micro, free tier) | ~$15/month (t3.small) |
+| **AI Model** | $0/month (OpenRouter free) | $20/month (Claude Pro) |
+| **Total** | **$0/month** | ~$35/month |
+
+> **Free tier note:** AWS t3.micro is free for 12 months. OpenRouter's free tier has no expiration but is limited to 50 requests/day.
+
+## Quick Start (Cheapest Path)
+
+For the absolute cheapest setup ($0/month), use **OpenRouter's free tier**:
+- 50 requests/day (resets daily)
+- Access to Llama 3.3 70B, DeepSeek R1, Gemma 3
+- No credit card required
+
+[**→ Start with CLAWDBOT_EC2_SETUP_GUIDE.md**](CLAWDBOT_EC2_SETUP_GUIDE.md)
+
+During setup, select **OpenRouter** as your model provider.
+
+---
+
+## Free AI Model Options
+
+<details>
+<summary><b>OpenRouter (Recommended Free Option)</b></summary>
+
+**Limits:** 50 requests/day, resets daily
+**Models:** Llama 3.3 70B, DeepSeek R1, Gemma 3, Mistral Small 3.1
+**Signup:** https://openrouter.ai (no credit card)
+
+Best for: Daily casual use, testing, budget-conscious users
+
+**Clawdbot setup:**
+- Select "OpenRouter" as model provider during onboard
+- Create free account at openrouter.ai
+- Copy API key to clawdbot
+
+</details>
+
+<details>
+<summary><b>Google AI Studio (Gemini)</b></summary>
+
+**Limits:** Gemini 3 Flash: 20 req/day | Gemma models: 14,400 req/day
+**Signup:** https://aistudio.google.com (Google account required)
+
+Best for: Higher daily limits with Gemma models
+
+**Note:** Data may be used for training outside UK/EU. Check Google's current data policies.
+
+**Clawdbot setup:**
+- Select "Google" as model provider during onboard
+- Get API key from AI Studio console
+
+</details>
+
+<details>
+<summary><b>Groq (Fastest Free Option)</b></summary>
+
+**Limits:** Llama 3.3 70B: 1,000 req/day | Llama 3.1 8B: 14,400 req/day
+**Signup:** https://console.groq.com (free account)
+
+Best for: Fast responses, high volume with smaller models
+
+**Clawdbot setup:**
+- May need to configure manually via environment variable
+- `export GROQ_API_KEY=your-key`
+
+</details>
+
+<details>
+<summary><b>DeepSeek (Cheapest Paid)</b></summary>
+
+**Free:** 5 million tokens on signup (valid 30 days)
+**After:** ~$0.28-0.42 per million tokens (extremely cheap)
+**Signup:** https://platform.deepseek.com
+
+Best for: Heavy users who want near-free pricing long-term
+
+Processing 1M input + 1M output tokens costs only ~$0.70 total.
+
+</details>
+
+---
+
+## Upgrade Options
+
+<details>
+<summary><b>Claude Pro ($20/month) - Best Quality</b></summary>
+
+For the best AI quality, use Claude with a Pro subscription:
+- Flat $20/month, unlimited within fair use
+- Access to Claude Opus 4.5, Sonnet 4.5, Haiku 4.5
+- Best reasoning and writing quality
+
+**Setup:**
+1. Subscribe at https://claude.ai
+2. During clawdbot onboard, select "Anthropic"
+3. Choose "Anthropic token" method
+4. Run `claude setup-token` on your local machine
+5. Paste the token into clawdbot
+
+</details>
+
+<details>
+<summary><b>Anthropic API (Pay-Per-Use)</b></summary>
+
+For flexible pay-as-you-go pricing:
+- Pay only for what you use
+- Good for variable usage patterns
+- Requires credit card and billing setup
+
+**Setup:**
+1. Create account at https://console.anthropic.com
+2. Add payment method
+3. Create API key (starts with `sk-ant-`)
+4. During clawdbot onboard, select "Anthropic API key"
+
+</details>
+
+<details>
+<summary><b>Upgrade to t3.small (~$15/month)</b></summary>
+
+If t3.micro feels slow or you see memory errors:
+1. Stop your EC2 instance
+2. Change instance type to t3.small (2GB RAM)
+3. Start instance again
+
+See "Part 7: Upgrade Instance" in the setup guide.
+
+</details>
+
+---
+
+## Important: Web Search Limitations
+
+**Clawdbot uses Brave Search API** for web search - not the AI model's built-in search.
+
+| Model Source | Has Built-in Web Search |
+|--------------|------------------------|
+| Claude Code CLI | Yes (Anthropic's WebSearch) |
+| Clawdbot Gateway | No - needs Brave API key |
+
+To enable web search in Clawdbot:
+```bash
+clawdbot configure --section web
+# Enable web_search and add Brave Search API key
+```
+
+Get a Brave Search API key at: https://brave.com/search/api/
+
+---
 
 ## Guides
 
@@ -26,7 +175,7 @@ This guide is written for people with **only an Android phone** - no laptop requ
 
 - An Android phone with Chrome and WhatsApp
 - An AWS account (free to create)
-- A Claude Pro subscription ($20/month) OR Anthropic API account
+- One of: OpenRouter account (free), Google AI Studio account (free), or Claude Pro subscription ($20/month)
 
 ## Time
 
@@ -102,7 +251,7 @@ flowchart TB
 
 ### How Messages Flow
 
-[![View Message Flow Diagram](https://img.shields.io/badge/View_Fullscreen-Interactive_Diagram-blue?style=for-the-badge&logo=mermaid)](https://mermaid.live/view#pako:eNqVlGFv2jAQhv-K5X4NqCRA23yYlCZhrdRRBLSoGvvgxkcTEeLIdgas7X_fGQcaumpVjUDY73tP7i6XPNNEcKA-XeRinaRManIznhcEl6oenyQrU_Jwe_dzTh9ENae_rGTW6Op2GON5UHApMk5GqSjgyBGMRqjPUqZVUJYEv_8CSKvVMkZ7DAWfF--uPrsKppN3qCHotZDLI9wkHt_H40nTNgH5G6Q62D7CB7OJLU6SMBcVr4OO0N-DaTwLHtAX5mzNH4X-P3I4vRrfjq7DXXd0KkWZJUfA8Ca4i2LLqziQ4PojIBaN7fn2MqedNsEMiUKRMLICpdgT9vplX7T115s6xm2TH9ZIOOQZ1gTchNTF2JB6U4d4bRKoJbFJGa_N01rt_9rZbdcuIkGVouDqE3SvjY3F7CWU-faTzPu2WgkJYNqEFWptbsiLnRMbkeRMqQgWpFIghzjCZJHluX_iRf1LL3KUlmIJ_slZHHlup9621hnXqe-WGycRuZD-yWC33hHXZnxYWTaobi_y-v0DteOeh2fx16hqN1ZN5mVvcBYemN3g4jTofo3Jsgave2lqP_AuTjve4PMcG0T7QDpm6vZNbar7e9RsT1Pf3--3QptqPT02Y-rQFcgVyzj1n6lOYWXeQJzJJSq77T2TGXvMQRlDKbMVk9vQZI6-ulVoVZDg6DWlQS_ou56hgNRZU3G5-aCSZwUcTs_Pw3AwwNP6GlPY6DfYbqFYYM4fKa-vDmWVFpNtkVBfywocWpWcaYgyhu-C1f6wZIUpZEP9U4du8RcD_wiBesehUlRPKfUXLFfw-hdx7rsW)
+[![View Message Flow Diagram](https://img.shields.io/badge/View_Fullscreen-Interactive_Diagram-blue?style=for-the-badge&logo=mermaid)](https://mermaid.live/view#pako:eNqVlGFv2jAQhv-K5X4NqCRA23yYlCZhrdRRBLSoGvvgxkcTEeLIdgas7X_fGQcaumpVjUDY73tP7i6XPNNEcKA-XeRinaRManIznhcEl6oenyQrU_Jwe_dzTh9ENae_rGTW6Op2GON5UHApMk5GqSjgyBGMRqjPUqZVUJYEv_8CSKvVMkZ7DAWfF--uPrsKppN3qCHotZDLI9wkHt_H40nTNgH5G6Q62D7CB7OJLU6SMBcVr4OO0N-DaTwLHtAX5mzNH4X-P3I4vRrfjq7DXXd0KkWZJUfA8Ca4i2LLqziQ4PojIBaN7fn2MqedNsEMiUKRMLICpdgT9vplX7T115s6xm2TH9ZIOOQZ1gTchNTF2JB6U4d4bRKoJbFJGa_N01rt_9rZbdcuIkGVouDqE3SvjY3F7CWU-faTzPu2WgkJYNqEFWptbsiLnRMbkeRMqQgWpFIghzjCZJHluX_iRf1LL3KUlmIJ_slZHHlup9621hnXqe-WGycRuZD-yWC33hHXZnxYWTaobi_y-v0DteOeh2fx16hqN1ZN5mVvcBYemN3g4jTofo3Jsgave2lqP_AuTjve4PMcG0T7QDpm6vZNbar7e9RsT1Pf3++3QptqPT02Y-rQFcgVyzj1n6lOYWXeQJzJJSq77T2TGXvMQRlDKbMVk9vQZI6+ulVoVZDg6DWlQS_ou56hgNRZU3G5+aCSZwUcTs_Pw3AwwNP6GlPY6DfYbqFYYM4fKa+vDmWVFpNtkVBfywocWpWcaYgyhu+C1f6wZIUpZEP9U4du8RcD_wiBesehUlRPKfUXLFfw+hdx7rsW)
 
 This shows the journey of a message - from your phone to Claude and back:
 
@@ -153,6 +302,15 @@ flowchart LR
 6. **You receive answer** - The reply appears in your WhatsApp chat
 
 > **Tip:** Click the blue "View Fullscreen" badges above to interact with the diagrams - you can zoom, pan, and see full details.
+
+---
+
+## Sources
+
+- [Free LLM API Resources](https://github.com/cheahjs/free-llm-api-resources) - Maintained list of free LLM options
+- [OpenRouter](https://openrouter.ai) - Free tier with multiple models
+- [Google AI Studio](https://aistudio.google.com) - Gemini free access
+- [DeepSeek Pricing](https://api-docs.deepseek.com/quick_start/pricing) - Ultra-low-cost API
 
 ---
 
