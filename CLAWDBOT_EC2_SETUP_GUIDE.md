@@ -871,6 +871,42 @@ If you see `FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap
 
 The WhatsApp plugin loads encryption libraries that spike memory usage during initialization.
 
+### Model-Specific Skill Recommendations
+
+When prompted to install skills, your choice depends on which AI model you're using:
+
+#### Claude (Pro or API)
+
+Skip these skills - Claude has **built-in web search**:
+- `bird` (X/Twitter) - use "search the web for trending X topics" instead
+- `blogwatcher` (RSS) - use web search to find recent posts
+- `summarize` - Claude can summarize content natively
+
+Claude's WebSearch tool is built into Claude Code infrastructure, so these skills are redundant.
+
+#### DeepSeek / Gemini / Other Models (via OpenRouter)
+
+**Install these skills** - they fill critical gaps:
+
+| Skill | Purpose | Why needed |
+|-------|---------|------------|
+| `bird` | X/Twitter trending topics | No built-in web search |
+| `blogwatcher` | RSS/blog monitoring | No built-in web search |
+| `summarize` | Content summarization | Enhances capability |
+
+OpenRouter proxies the model but doesn't inject additional tools. These skills provide the CLI utilities that fetch real-time data.
+
+#### Light vs Heavy Skills (t3.micro considerations)
+
+**Safe to install (light):**
+- `bird`, `blogwatcher`, `summarize`, `himalaya`, `nano-pdf`
+
+**Avoid on t3.micro (heavy or Mac-only):**
+- `openai-whisper` - audio transcription, CPU intensive
+- `video-frames` - video processing, memory intensive
+- `apple-notes`, `apple-reminders`, `things-mac` - macOS only
+- `camsnap`, `peekaboo` - require display/camera
+
 ---
 
 ## Quick Reference Card
