@@ -688,6 +688,191 @@ If you have temporary access to a library computer:
 
 ---
 
+## Appendix B: Manual Onboard Options Reference
+
+When you run `clawdbot onboard`, you can choose between **QuickStart** (auto-configured defaults) or **Manual** mode for full control. This appendix documents all Manual mode options.
+
+### Onboarding Mode Selection
+
+```
+◆ Onboarding mode
+  ○ QuickStart          ← Uses sensible defaults, minimal questions
+  ● Manual              ← Configure port, network, Tailscale, and auth options
+```
+
+Choose **Manual** if you need custom network settings, specific ports, or non-default authentication.
+
+### Gateway Type
+
+```
+◆ What do you want to set up?
+  ● Local gateway (this machine)   ← Run clawdbot on this EC2 instance
+  ○ Remote gateway (info-only)     ← Just get connection info for another machine
+```
+
+For EC2 setup, always choose **Local gateway**.
+
+### Workspace Directory
+
+```
+◆ Workspace directory
+  /home/ec2-user/clawd  [accept default or specify custom path]
+```
+
+The default `/home/ec2-user/clawd` works fine. Only change if you have specific requirements.
+
+### Model/Auth Provider
+
+```
+◆ Model/auth provider
+  ○ OpenAI
+  ● Anthropic (Claude Code CLI + API key)  ← For Claude Pro or API
+  ○ MiniMax
+  ○ Qwen
+  ○ Synthetic
+  ○ Venice AI
+  ○ Google
+  ○ Copilot
+  ○ OpenRouter          ← FREE TIER: 50 req/day, DeepSeek R1, Llama 3.3
+  ○ Vercel AI Gateway
+  ○ Moonshot AI
+  ○ Z.AI (GLM 4.7)
+  ○ OpenCode Zen
+  ○ Skip for now
+```
+
+Select **Anthropic** for Claude. **OpenRouter** offers a free tier (50 requests/day) if you want to test without payment.
+
+### Anthropic Auth Method
+
+```
+◆ Anthropic auth method
+  ● Anthropic token (paste setup-token)  ← For Claude Pro ($20/mo subscription)
+  ○ Anthropic API key                    ← For pay-per-use
+  ○ Back
+```
+
+- **Token method:** Use your Claude Pro/Max subscription. Run `claude setup-token` on your local machine to get the token.
+- **API key method:** Use pay-per-use billing with an `sk-ant-...` key from console.anthropic.com.
+
+### Setup Token (If Using Token Method)
+
+```
+◆ Token provider
+  ● Anthropic (only supported)
+
+◆ Paste Anthropic setup-token
+  sk-<...>  [paste the token from claude setup-token]
+
+◆ Token name (blank = default)
+  default  [press Enter for default name]
+```
+
+To get your setup token, run this on your local machine (not EC2):
+```bash
+claude setup-token
+```
+
+Copy the `sk-...` token and paste it in the onboard wizard.
+
+### Default Model
+
+```
+◆ Default model
+  ○ Keep current (default: anthropic/claude-opus-4-5)
+  ○ anthropic/claude-haiku-4-5      ← Fastest, cheapest
+  ○ anthropic/claude-sonnet-4-5    ← RECOMMENDED: Fast + capable balance
+  ○ anthropic/claude-opus-4-5      ← Highest quality, slower
+```
+
+**Recommendation:** `claude-sonnet-4-5` for most users. Fast responses, excellent quality, reasonable cost.
+
+### Network Configuration
+
+```
+◆ Gateway port
+  18789  [accept default unless port conflict]
+
+◆ Gateway bind
+  ● Loopback (127.0.0.1)  ← Most secure, only local connections
+  ○ LAN (0.0.0.0)         ← Allow connections from any IP
+  ○ Tailnet (Tailscale IP) ← Bind to Tailscale VPN IP
+  ○ Auto (Loopback → LAN)  ← Try loopback first, fall back to LAN
+  ○ Custom IP              ← Specify exact IP address
+```
+
+For EC2, **Loopback** is recommended—Clawdbot connects outbound to WhatsApp, so no inbound access is needed.
+
+### Gateway Authentication
+
+```
+◆ Gateway auth
+  ○ Off (loopback only)           ← No auth (only safe with loopback bind)
+  ● Token (Recommended default)   ← Defense in depth with auto-generated token
+  ○ Password                      ← Manual password entry
+```
+
+**Recommendation:** Use **Token** auth even with loopback—defense in depth costs nothing.
+
+```
+◆ Gateway token (blank to generate)
+  [leave blank and press Enter to auto-generate a secure token]
+```
+
+### Tailscale Integration (Optional)
+
+```
+◆ Tailscale exposure
+  ● Off (No Tailscale exposure)  ← Keep simple, no VPN needed
+  ○ Serve                        ← Expose on your Tailscale network
+  ○ Funnel                       ← Expose publicly via Tailscale
+```
+
+Unless you're using Tailscale VPN, select **Off**.
+
+### Channel Configuration
+
+```
+◆ Configure chat channels now?
+  ● Yes
+  ○ No (configure later)
+```
+
+Select **Yes** to set up WhatsApp immediately.
+
+```
+◆ Select a channel
+  ○ Telegram (Bot API)
+  ● WhatsApp (QR link)       ← Most common choice
+  ○ Discord (Bot API)
+  ○ Google Chat (Chat API)
+  ○ Slack (Socket Mode)
+  ○ Signal (signal-cli)
+  ○ iMessage (imsg)
+  ○ [many more plugins...]
+  ○ Finished                 ← Select when done adding channels
+```
+
+After selecting a channel, follow the channel-specific prompts (phone number, QR code, etc.).
+
+### Known Issues During Onboard
+
+**JavaScript heap out of memory during channel setup:**
+
+If you see `FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap out of memory` during WhatsApp channel setup on t3.micro:
+
+1. **Quick fix:** Set higher heap limit before running onboard:
+   ```bash
+   export NODE_OPTIONS="--max-old-space-size=768"
+   clawdbot onboard
+   ```
+
+2. **Permanent fix:** Upgrade to t3.small (2GB RAM) - see Part 7.
+
+The WhatsApp plugin loads encryption libraries that spike memory usage during initialization.
+
+---
+
 ## Quick Reference Card
 
 | Task | Command |
@@ -710,4 +895,4 @@ If you have temporary access to a library computer:
 ---
 
 *Last updated: 2026-01-25*
-*Guide version: 2.1*
+*Guide version: 2.2*
