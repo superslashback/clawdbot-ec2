@@ -2,11 +2,13 @@
 
 ## Quick Summary
 
-**Problem:** Your clawdbot install freezes, shows "Killed", or never completes during Step 4.2 (installing npm dependencies).
+**Problem:** Your clawdbot install freezes, shows "Killed", or never completes during Step 4.2.
 
-**Why it happens:** The EC2 free tier instance (t2.micro/t3.micro) has only 1GB of RAM. Installing Claude Code's dependencies can exceed this, causing Linux to kill the process.
+**Why it happens:** The EC2 free tier instance (t3.micro) has only 1GB of RAM. Installing clawdbot's dependencies can exceed this, causing Linux to kill the process.
 
-**Good news:** This is fixable! Follow this guide to diagnose and resolve the issue. You've got this.
+**Good news:** This is fixable with 4GB swap. You only need **one terminal** - just run the commands below and wait.
+
+> **Important:** This entire guide uses a single terminal. No need to juggle multiple browser tabs.
 
 ---
 
@@ -151,41 +153,51 @@ curl -fsSL https://clawd.bot/install.sh | bash
 
 ---
 
-## Advanced: Monitor Memory in Real-Time
+## If Your Connection Drops Mid-Install
 
-Want to watch what's happening during install? Use two terminal tabs/windows.
+Browser tabs with terminal connections can drop, especially on mobile. Here's what to do.
 
-### Tab 1: Watch memory usage
-
-Open your first SSH connection and run:
+### Check if the install is still running
 
 ```bash
-watch -n 1 free -h
+ps aux | grep -E "(npm|node)" | grep -v grep
 ```
 
-**Expected output:** A live-updating table showing memory and swap usage. Refreshes every second. Watch the `used` values climb during install.
-
-*Press Ctrl+C to stop watching when done.*
+**Expected output:**
+- **If you see npm/node processes:** The install is still running in the background. Wait for it to finish (check again in a few minutes).
+- **If no output:** The install either completed or was killed. Check with `clawdbot --version`.
 
 ---
 
-### Tab 2: Run the install
-
-Open a second EC2 Instance Connect tab and run:
+### Check if clawdbot installed successfully
 
 ```bash
-curl -fsSL https://clawd.bot/install.sh | bash
+clawdbot --version
 ```
 
-**Expected output:** Normal install progress with checkmarks. Watch Tab 1 - if swap usage climbs but the install continues, you're in good shape!
+**Expected output:**
+- **Version number:** Success! Proceed to Step 4.3 in the main guide.
+- **Command not found:** Install didn't complete. Re-run Step 8 above.
 
 ---
 
-### What to look for
+### Before re-running the install
 
-- **Healthy:** Memory fills up, swap starts being used, install completes
-- **Problem:** Swap fills completely to 100%, then process gets "Killed"
-- **Solution if swap fills:** You may need even more swap (try 6GB) or a larger instance
+If you need to retry, first kill any stuck processes:
+
+```bash
+pkill -f npm; pkill -f node
+```
+
+**Expected output:** No output means success (or nothing was running).
+
+Then verify swap is still active (it persists until reboot):
+
+```bash
+free -h
+```
+
+**Expected output:** Should still show 4GB swap. If not, re-run Steps 1-7.
 
 ---
 
@@ -252,6 +264,29 @@ sudo swapoff -a && sudo rm -f /swapfile && sudo fallocate -l 4G /swapfile && sud
 ```
 
 **Expected output:** Ends with the `free -h` output showing 4GB of swap.
+
+---
+
+## Optional: Monitor Memory in Real-Time (Advanced)
+
+> **Note:** This section requires two terminal tabs and is purely for diagnostic curiosity. The fix above works without this. Skip if you're on mobile or find multiple tabs frustrating.
+
+If you want to watch memory usage during install, open two EC2 Instance Connect sessions:
+
+**Tab 1 - Monitor:**
+```bash
+watch -n 1 free -h
+```
+
+**Tab 2 - Install:**
+```bash
+curl -fsSL https://clawd.bot/install.sh | bash
+```
+
+**What to look for:**
+- **Healthy:** Memory fills, swap gets used, install completes
+- **Problem:** Swap hits 100%, process gets "Killed"
+- **If swap fills:** Try 6GB swap or upgrade to t3.small
 
 ---
 
