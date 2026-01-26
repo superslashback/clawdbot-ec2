@@ -8,7 +8,8 @@
 
 ---
 
-## Prerequisites Checklist
+<details>
+<summary><b>Prerequisites Checklist</b></summary>
 
 Before starting, confirm you have:
 
@@ -20,6 +21,8 @@ Before starting, confirm you have:
   - DeepSeek account (5M free tokens) at platform.deepseek.com
 - [ ] **WhatsApp** - Installed on your Android phone with an active number
 - [ ] **Chrome Browser** - On your Android phone
+
+</details>
 
 ---
 
@@ -80,7 +83,7 @@ New Anthropic accounts may have free credits. If not:
 
 </details>
 
-<details open>
+<details>
 <summary><b>Option C: Google AI Studio - Gemini (FREE, Recommended)</b></summary>
 
 **The best free option.** Google AI Studio provides generous free tier access to Gemini models:
@@ -181,7 +184,7 @@ You'll do this from your phone's browser.
 
 </details>
 
-<details open>
+<details>
 <summary><b>Step 2.3: Configure Instance</b></summary>
 
 Fill in these settings exactly:
@@ -448,7 +451,7 @@ This takes 2-3 minutes on t3.small, or **5-10 minutes on t3.micro** (swap is slo
 
 </details>
 
-<details open>
+<details>
 <summary><b>Step 4.3: Run the Setup Wizard</b></summary>
 
 Start the onboarding wizard:
@@ -582,7 +585,7 @@ Enter your phone number as digits only, starting with country code:
 
 </details>
 
-<details open>
+<details>
 <summary><b>Step 5.2: Link with Phone Number (Recommended for Single Device)</b></summary>
 
 > **WhatsApp version note:** "Link with phone number" requires WhatsApp 2.23.x or later. To check: WhatsApp → Settings → Help → App info. Update from your app store if needed.
@@ -696,7 +699,8 @@ systemctl --user status clawdbot-gateway.service
 
 ## Part 6: Daily Operations
 
-### Check If Clawdbot Is Running
+<details>
+<summary><b>Check If Clawdbot Is Running</b></summary>
 
 Connect to your instance (Part 3), then:
 
@@ -710,7 +714,10 @@ Or check for the process:
 pgrep -f "clawdbot gateway"
 ```
 
-### View Recent Logs
+</details>
+
+<details>
+<summary><b>View Recent Logs</b></summary>
 
 ```bash
 tail -100 ~/clawdbot.log
@@ -722,7 +729,10 @@ Or if using daemon mode:
 clawdbot logs
 ```
 
-### Restart Clawdbot
+</details>
+
+<details>
+<summary><b>Restart Clawdbot</b></summary>
 
 ```bash
 # Stop it
@@ -732,7 +742,10 @@ pkill -f "clawdbot gateway"
 nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
 ```
 
-### Manage Gateway Service (If Using Daemon Mode)
+</details>
+
+<details>
+<summary><b>Manage Gateway Service (If Using Daemon Mode)</b></summary>
 
 If you installed clawdbot as a daemon service:
 
@@ -753,13 +766,18 @@ systemctl --user restart clawdbot-gateway.service
 journalctl --user -u clawdbot-gateway.service -f
 ```
 
-### Check Health
+</details>
+
+<details>
+<summary><b>Check Health</b></summary>
 
 ```bash
 clawdbot health
 ```
 
 If it shows "no auth configured", re-run `clawdbot onboard` to set up authentication.
+
+</details>
 
 ---
 
@@ -827,7 +845,8 @@ Expected: `whatsapp: connected` (may take 30-60 seconds after gateway starts)
 
 If something goes wrong or you want to stop all charges:
 
-### Option A: Stop Instance (Pause - ~$1/month for storage only)
+<details>
+<summary><b>Stop Instance (Pause - ~$1/month for storage only)</b></summary>
 
 1. EC2 Console → Instances
 2. Select your instance
@@ -835,7 +854,10 @@ If something goes wrong or you want to stop all charges:
 
 Your data is saved. Restart anytime.
 
-### Option B: Terminate Instance (Delete Everything - $0/month)
+</details>
+
+<details>
+<summary><b>Terminate Instance (Delete Everything - $0/month)</b></summary>
 
 **This deletes everything permanently!**
 
@@ -856,7 +878,10 @@ Your data is saved. Restart anytime.
 > - **Stop** = Pause the instance. Data preserved. ~$1/month for storage.
 > - **Terminate** = Delete everything. $0/month. Must redo entire setup.
 
-### Check For Charges
+</details>
+
+<details>
+<summary><b>Check For Charges</b></summary>
 
 **AWS charges:** `https://console.aws.amazon.com/billing/`
 
@@ -868,34 +893,45 @@ Your data is saved. Restart anytime.
 > 3. Add your email for alerts
 > This notifies you before charges exceed your expected amount.
 
+</details>
+
 ---
 
 ## Part 9: Tips for Productivity
 
-### Taking Notes
+<details>
+<summary><b>Taking Notes</b></summary>
 
 Send messages to Clawdbot like:
 - "Remember that my TikTok content pillars are fitness, nutrition, and mindset"
 - "Save this newsletter idea: weekly roundup of AI tools"
 - "What notes have I saved about newsletters?"
 
-### Getting Content Ideas
+</details>
+
+<details>
+<summary><b>Getting Content Ideas</b></summary>
 
 - "Search the web for trending TikTok topics in fitness"
 - "What are the top newsletter formats for creators in 2025?"
 - "Give me 5 hook ideas for a TikTok about morning routines"
 
-### Drafting Scripts
+</details>
+
+<details>
+<summary><b>Drafting Scripts</b></summary>
 
 - "Write a 60-second TikTok script about the benefits of cold showers"
 - "Make it more casual and funny"
 - "Shorter - aim for 30 seconds"
 
+</details>
+
 ---
 
 ## Troubleshooting
 
-<details open>
+<details>
 <summary><b>Quick Diagnosis: Bot Not Responding?</b></summary>
 
 If your bot doesn't respond to WhatsApp messages, follow this decision tree:
@@ -1200,7 +1236,8 @@ Expected: `200`. If timeout, WhatsApp servers may be blocked or down.
 
 ---
 
-## Appendix A: Library Computer Setup (Alternative)
+<details>
+<summary><b>Appendix A: Library Computer Setup (Alternative)</b></summary>
 
 > **Security Warning:** Signing into AWS from a public computer is risky. Only do this if absolutely necessary, and **sign out completely** when done.
 
@@ -1215,13 +1252,16 @@ If you have temporary access to a library computer:
    - Clear browser history if possible
 4. Later, you can manage everything from your Android phone
 
+</details>
+
 ---
 
 ## Appendix B: Manual Onboard Options Reference
 
 When you run `clawdbot onboard`, you can choose between **QuickStart** (auto-configured defaults) or **Manual** mode for full control. This appendix documents all Manual mode options.
 
-### Onboarding Mode Selection
+<details>
+<summary><b>Onboarding Mode Selection</b></summary>
 
 ```
 ◆ Onboarding mode
@@ -1231,7 +1271,10 @@ When you run `clawdbot onboard`, you can choose between **QuickStart** (auto-con
 
 Choose **Manual** if you need custom network settings, specific ports, or non-default authentication.
 
-### Gateway Type
+</details>
+
+<details>
+<summary><b>Gateway Type</b></summary>
 
 ```
 ◆ What do you want to set up?
@@ -1241,7 +1284,10 @@ Choose **Manual** if you need custom network settings, specific ports, or non-de
 
 For EC2 setup, always choose **Local gateway**.
 
-### Workspace Directory
+</details>
+
+<details>
+<summary><b>Workspace Directory</b></summary>
 
 ```
 ◆ Workspace directory
@@ -1250,7 +1296,10 @@ For EC2 setup, always choose **Local gateway**.
 
 The default `/home/ec2-user/clawd` works fine. Only change if you have specific requirements.
 
-### Model/Auth Provider
+</details>
+
+<details>
+<summary><b>Model/Auth Provider</b></summary>
 
 ```
 ◆ Model/auth provider
@@ -1272,7 +1321,10 @@ The default `/home/ec2-user/clawd` works fine. Only change if you have specific 
 
 **Recommended:** Select **Google** for the best free tier (500 requests/day with Gemini 2.5 Flash). Select **Anthropic** if you have Claude Pro or prefer pay-per-use.
 
-### Google Auth Method
+</details>
+
+<details>
+<summary><b>Google Auth Method</b></summary>
 
 If you select Google, you'll see:
 
@@ -1285,7 +1337,10 @@ If you select Google, you'll see:
 
 **Recommended:** Use **API key** method - it's simpler and more reliable. The OAuth/plugin method has known issues with tool calls (GitHub issue #756).
 
-### Google Model Selection
+</details>
+
+<details>
+<summary><b>Google Model Selection</b></summary>
 
 ```
 ◆ Default model
@@ -1296,7 +1351,10 @@ If you select Google, you'll see:
 
 **Recommendation:** `gemini-2.5-flash` for most users. Good balance of capability and generous daily limit.
 
-### Anthropic Auth Method
+</details>
+
+<details>
+<summary><b>Anthropic Auth Method</b></summary>
 
 ```
 ◆ Anthropic auth method
@@ -1308,7 +1366,10 @@ If you select Google, you'll see:
 - **Token method:** Use your Claude Pro/Max subscription. Run `claude setup-token` on your local machine to get the token.
 - **API key method:** Use pay-per-use billing with an `sk-ant-...` key from console.anthropic.com.
 
-### Setup Token (If Using Token Method)
+</details>
+
+<details>
+<summary><b>Setup Token (If Using Token Method)</b></summary>
 
 ```
 ◆ Token provider
@@ -1328,7 +1389,10 @@ claude setup-token
 
 Copy the `sk-...` token and paste it in the onboard wizard.
 
-### Default Model
+</details>
+
+<details>
+<summary><b>Default Model</b></summary>
 
 ```
 ◆ Default model
@@ -1340,7 +1404,10 @@ Copy the `sk-...` token and paste it in the onboard wizard.
 
 **Recommendation:** `claude-sonnet-4-5` for most users. Fast responses, excellent quality, reasonable cost.
 
-### Network Configuration
+</details>
+
+<details>
+<summary><b>Network Configuration</b></summary>
 
 ```
 ◆ Gateway port
@@ -1356,7 +1423,10 @@ Copy the `sk-...` token and paste it in the onboard wizard.
 
 For EC2, **Loopback** is recommended—Clawdbot connects outbound to WhatsApp, so no inbound access is needed.
 
-### Gateway Authentication
+</details>
+
+<details>
+<summary><b>Gateway Authentication</b></summary>
 
 ```
 ◆ Gateway auth
@@ -1372,7 +1442,10 @@ For EC2, **Loopback** is recommended—Clawdbot connects outbound to WhatsApp, s
   [leave blank and press Enter to auto-generate a secure token]
 ```
 
-### Tailscale Integration (Optional)
+</details>
+
+<details>
+<summary><b>Tailscale Integration (Optional)</b></summary>
 
 ```
 ◆ Tailscale exposure
@@ -1383,7 +1456,10 @@ For EC2, **Loopback** is recommended—Clawdbot connects outbound to WhatsApp, s
 
 Unless you're using Tailscale VPN, select **Off**.
 
-### Channel Configuration
+</details>
+
+<details>
+<summary><b>Channel Configuration</b></summary>
 
 ```
 ◆ Configure chat channels now?
@@ -1408,7 +1484,10 @@ Select **Yes** to set up WhatsApp immediately.
 
 After selecting a channel, follow the channel-specific prompts (phone number, QR code, etc.).
 
-### Known Issues During Onboard
+</details>
+
+<details>
+<summary><b>Known Issues During Onboard</b></summary>
 
 **JavaScript heap out of memory during channel setup:**
 
@@ -1424,7 +1503,10 @@ If you see `FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap
 
 The WhatsApp plugin loads encryption libraries that spike memory usage during initialization.
 
-### Model-Specific Skill Recommendations
+</details>
+
+<details>
+<summary><b>Model-Specific Skill Recommendations</b></summary>
 
 When prompted to install skills, your choice depends on which AI model you're using:
 
@@ -1517,7 +1599,10 @@ You may see prompts for API keys even if you skipped skill installation:
 
 Select **No** for both `goplaces` and `local-places` unless you specifically need location-based queries.
 
-### Package Management on Amazon Linux 2023
+</details>
+
+<details>
+<summary><b>Package Management on Amazon Linux 2023</b></summary>
 
 When skills require dependencies, prefer the native package manager over Homebrew:
 
@@ -1544,7 +1629,10 @@ Install Homebrew only if you hit a package that dnf doesn't provide:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-### Bot Identity Setup Options
+</details>
+
+<details>
+<summary><b>Bot Identity Setup Options</b></summary>
 
 After onboarding, the bot asks "Who am I? Who are you?" to personalize its behavior. This writes to an identity file. You can do this setup:
 
@@ -1565,6 +1653,8 @@ Write or paste your identity description directly. Good if you've pre-written yo
 The bot works without identity setup - it just won't have personalized context. Skip for now and return when you have time for a thorough introduction.
 
 **Tip:** A detailed identity helps the bot understand your goals, communication style, and context. Worth spending 10-15 minutes on when you're ready, not rushing through in 2 minutes.
+
+</details>
 
 ---
 
