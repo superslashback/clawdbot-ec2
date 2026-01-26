@@ -907,6 +907,38 @@ OpenRouter proxies the model but doesn't inject additional tools. These skills p
 - `apple-notes`, `apple-reminders`, `things-mac` - macOS only
 - `camsnap`, `peekaboo` - require display/camera
 
+#### API Key Prompts During Onboard
+
+You may see prompts for API keys even if you skipped skill installation:
+
+```
+◆  Set GOOGLE_PLACES_API_KEY for goplaces?
+│  ○ Yes / ● No
+
+◆  Set GOOGLE_PLACES_API_KEY for local-places?
+│  ○ Yes / ● No
+```
+
+**What Google Places API does:**
+- Business lookups (restaurants, stores, services)
+- Address, phone, hours, ratings queries
+- "Find coffee shops near [location]" type searches
+- Place details and reviews
+
+**Cost:** Google provides ~$200/month free credit, but requires billing account setup.
+
+**Who needs it:**
+- Location-based apps or assistants
+- Business directory queries
+- Travel/local recommendation features
+
+**Who can skip it:**
+- Content creators (newsletter writing, trending topics)
+- General Q&A and chat use cases
+- Users who don't need place/business lookups
+
+Select **No** for both `goplaces` and `local-places` unless you specifically need location-based queries.
+
 ---
 
 ## Quick Reference Card
