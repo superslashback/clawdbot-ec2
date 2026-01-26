@@ -63,7 +63,13 @@ If you prefer pay-as-you-go pricing, create an API key.
 5. **IMPORTANT:** Copy the key immediately - it starts with `sk-ant-`
 6. Save it somewhere safe (email it to yourself or paste in a secure note)
 
-> ⚠️ **SECURITY WARNING:** This API key is like a password. Don't share it with anyone. Don't post it online.
+> ⚠️ **SECURITY WARNING:** This API key is like a password.
+> - **Don't share it** with anyone or post it online
+> - **Don't paste it on command line** directly (e.g., `ANTHROPIC_API_KEY="sk-ant-..." clawdbot gateway`) - it gets saved to bash history
+> - **Don't commit it to git** - add `.env` to your `.gitignore`
+> - **If exposed:** Immediately delete the key in your Anthropic console and create a new one
+>
+> The clawdbot setup wizard stores your key securely in `~/.clawdbot/` - you only need to enter it once.
 
 #### Step 1.3: Add Credits (If Needed)
 
@@ -103,7 +109,13 @@ New Anthropic accounts may have free credits. If not:
 5. **IMPORTANT:** Copy the API key immediately - it starts with `AIza`
 6. Save it somewhere safe (email it to yourself or paste in a secure note)
 
-> ⚠️ **SECURITY WARNING:** This API key is like a password. Don't share it with anyone. Don't post it online.
+> ⚠️ **SECURITY WARNING:** This API key is like a password.
+> - **Don't share it** with anyone or post it online
+> - **Don't paste it on command line** directly (e.g., `GOOGLE_API_KEY="AIza..." clawdbot gateway`) - it gets saved to bash history
+> - **Don't commit it to git** - add `.env` to your `.gitignore`
+> - **If exposed:** Immediately delete the key in Google AI Studio and create a new one
+>
+> The clawdbot setup wizard stores your key securely in `~/.clawdbot/` - you only need to enter it once.
 
 #### Step 1.6: Verify Your Key (Optional)
 
@@ -180,6 +192,25 @@ t3.micro
 ```
 > Free tier eligible. We'll upgrade later if needed.
 
+> **Check Your Free Tier Status BEFORE Launching:**
+>
+> Not all AWS accounts qualify for the free tier. Check your eligibility:
+>
+> 1. **Go to:** `https://console.aws.amazon.com/billing/home#/freetier`
+>    - Or navigate: AWS Console → Billing and Cost Management → Free Tier
+> 2. **Look for:** "Free Tier usage" section showing your remaining benefits
+> 3. **Check if t3.micro shows as free tier eligible** for your account
+>
+> **If you're NOT free tier eligible** (account older than 12 months, or organization account):
+> - t3.micro costs approximately **$8/month** (varies by region)
+> - This is still very affordable for a 24/7 personal assistant
+> - You can estimate costs at: `https://calculator.aws.amazon.com`
+>
+> **Common reasons for no free tier:**
+> - Account is over 12 months old (free tier expires after first year)
+> - Using an AWS Organizations member account
+> - Already exhausted free tier hours this month
+
 > ⚠️ **Memory Note:** t3.micro has only 1GB RAM, which barely meets clawdbot's minimum requirements. You may experience slowness during installation or heavy use. If you see "JavaScript heap out of memory" errors or the gateway crashes unexpectedly, consider upgrading to t3.small (~$15/month) which has 2GB RAM.
 
 **Key pair (login):**
@@ -209,6 +240,12 @@ Keep the default SSH rule:
 **Advanced details (expand this section):**
 - Scroll down to **"User data"** (at the very bottom)
 - Paste this script exactly:
+
+> **Copy-paste tips:**
+> - Select all the code below (triple-click to select line-by-line)
+> - If copying from mobile: long-press, drag handles to select entire script
+> - After pasting, scroll through to verify no formatting issues (curly quotes, extra spaces)
+> - Common issue: smart quotes (`"` → `"`) - if you see curly quotes, re-copy from a desktop browser
 
 ```bash
 #!/bin/bash
@@ -250,11 +287,30 @@ echo "Run 'clawdbot' installation manually after connecting"
 3. Wait another 3-5 minutes for the User Data script to complete
 4. Note your **Instance ID** (starts with `i-`) - you'll need it
 
+**✓ Part 2 Success Criteria:**
+- Instance state shows "Running" in EC2 console
+- Instance has a Public IPv4 address assigned
+- Status checks show "2/2 checks passed"
+
 ---
 
 ## Part 3: Connect to Your Instance
 
 We'll use EC2 Instance Connect - it works directly in your browser, no SSH keys needed!
+
+> **CRITICAL: Two Different Shells in AWS Console**
+>
+> AWS has two shell icons that look similar but connect to **completely different machines**:
+>
+> | Feature | EC2 Instance Connect ✓ | AWS CloudShell ✗ |
+> |---------|------------------------|------------------|
+> | **How to access** | EC2 → Instances → Select → Connect → Connect | Square icon with `>` in top-right navbar |
+> | **What it connects to** | YOUR EC2 instance | AWS-managed container (NOT your EC2) |
+> | **If you install clawdbot here** | Installs correctly ✓ | Installs on wrong machine! ✗ |
+>
+> **Always use: EC2 → Instances → [your instance] → Connect → Connect**
+>
+> If you accidentally use CloudShell (the navbar icon), any installation will be on the wrong machine and won't work.
 
 ### Step 3.1: Open Connection
 
@@ -278,7 +334,18 @@ In the terminal, first check if the user data script is still running:
 cloud-init status --wait
 ```
 
-This waits until the script completes (up to 5 minutes). When done, verify Node.js:
+**Expected output when ready:**
+```
+status: done
+```
+
+> **Timing note:** On t3.micro, this can take 5-10 minutes (swap is slower than RAM). If it takes longer than 15 minutes, something may have failed - check the log with `cat /var/log/user-data.log`.
+>
+> **If you see `status: running`:** The script is still working. Wait and run the command again.
+>
+> **If you see `status: error`:** Check `cat /var/log/cloud-init-output.log` for details.
+
+When done, verify Node.js:
 
 ```bash
 node --version
@@ -296,6 +363,11 @@ cat /var/log/user-data.log
 
 > **Note:** Instance Connect sessions timeout after 60 minutes. This is normal—your gateway keeps running in the background. Simply refresh the browser and reconnect.
 
+**✓ Part 3 Success Criteria:**
+- `cloud-init status` shows `status: done`
+- `node --version` returns `v22.x.x` or similar
+- Terminal responds to commands
+
 ---
 
 ## Part 4: Install Clawdbot
@@ -307,17 +379,28 @@ Now we'll install and configure Clawdbot.
 If you're on **t3.micro** (1GB RAM), you MUST add swap space or the installer will be killed by the out-of-memory (OOM) killer. Skip this step if you're on t3.small or larger.
 
 ```bash
-# Create 2GB swap file
-sudo dd if=/dev/zero of=/swapfile bs=128M count=16
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
+sudo fallocate -l 4G /swapfile
+```
 
-# Verify swap is active (should show ~2Gi swap)
+```bash
+sudo chmod 600 /swapfile
+```
+
+```bash
+sudo mkswap /swapfile
+```
+
+```bash
+sudo swapon /swapfile
+```
+
+```bash
 free -h
 ```
 
-> **Why?** The installer compiles native modules (like image processing libraries) which need more than 1GB RAM. Swap provides overflow space on disk.
+**Expected output:** The `Swap:` row should show `4.0Gi` in the `total` column.
+
+> **Why 4GB?** The installer compiles native modules which can spike memory usage. 4GB swap provides enough headroom for reliable installation on t3.micro.
 
 ### Step 4.2: Install Clawdbot
 
@@ -328,6 +411,13 @@ curl -fsSL https://clawd.bot/install.sh | bash
 ```
 
 This takes 2-3 minutes on t3.small, or **5-10 minutes on t3.micro** (swap is slower than RAM). Wait for it to complete.
+
+> **t3.micro users - what to expect:**
+> - **No output for several minutes** is normal (native modules compiling)
+> - **Don't press Ctrl+C** - it will corrupt the installation
+> - If you see `Killed`: Swap wasn't set up correctly. Re-run Step 4.1, verify `free -h` shows 4GB swap, then retry.
+>
+> **If your browser tab disconnects:** Don't panic. Reconnect and run `clawdbot --version`. If it returns a version number, the install completed successfully. If "command not found", check if the install is still running with `ps aux | grep npm` before retrying.
 
 ### Step 4.3: Run the Setup Wizard
 
@@ -403,6 +493,11 @@ clawdbot gateway
 
 You should see messages about the gateway starting. Keep this terminal open for now.
 
+**✓ Part 4 Success Criteria:**
+- `clawdbot --version` returns a version number
+- Swap is active: `free -h` shows ~2Gi swap
+- Setup wizard completed without errors
+
 ---
 
 ## Part 5: Connect WhatsApp
@@ -429,19 +524,29 @@ When prompted:
 
 Enter your phone number as digits only, starting with country code:
 
-| Country | Your Number | Enter As |
-|---------|-------------|----------|
-| USA/Canada | +1 (202) 555-1234 | `12025551234` |
-| UK | +44 20 7123 4567 | `442071234567` |
-| India | +91 98765 43210 | `919876543210` |
-| Brazil | +55 11 9876-5432 | `5511987654321` |
+| Country | Your Number | Enter As | Notes |
+|---------|-------------|----------|-------|
+| USA/Canada | +1 (202) 555-1234 | `12025551234` | |
+| UK | +44 **0**20 7123 4567 | `442071234567` | Drop the leading 0 after country code |
+| India | +91 98765 43210 | `919876543210` | |
+| Brazil | +55 11 9876-5432 | `5511987654321` | |
 
-**Important:**
+**Common mistakes to avoid:**
+- ❌ `440207123456` - UK with leading 0 kept (wrong)
+- ❌ `+1 202 555 1234` - spaces included (wrong)
+- ❌ `202-555-1234` - missing country code (wrong)
+- ✓ `12025551234` - correct: country code + number, digits only
+
+**Quick rules:**
 - No plus sign, no spaces, no dashes—just digits
-- Country code first, then the number
+- Country code first, then the number (drop any leading 0 in area code)
 - WhatsApp also accepts format with `+` (e.g., `+12025551234`)
 
+> **Tip:** Unsure of your country code? Search "country code [your country]" or check your phone's WhatsApp settings.
+
 ### Step 5.2: Link with Phone Number (Recommended for Single Device)
+
+> **WhatsApp version note:** "Link with phone number" requires WhatsApp 2.23.x or later. To check: WhatsApp → Settings → Help → App info. Update from your app store if needed.
 
 > **WhatsApp Linking Notes:**
 > - You can link up to **4 devices** (including this bot). If you hit the limit, unlink one in WhatsApp → Linked Devices.
@@ -466,25 +571,51 @@ Now, on the same phone:
 
 ### Step 5.3: Verify Connection
 
-After entering the code, you should see a success message.
+After entering the code, you should see a success message in the terminal.
 
-Test it by sending a WhatsApp message to yourself:
-- Open any chat (or message yourself)
+**Verify WhatsApp is connected:**
+```bash
+clawdbot channels status
+```
+Expected output: `whatsapp: connected` ✓
+
+**Test with a message:**
+- Open any WhatsApp chat
 - Type: `hello clawdbot`
+
+> **Response timing:**
+> - **First message:** May take 30-60 seconds (connection initializing)
+> - **Self-messages:** Have ~5 minute delay due to WhatsApp limitations
+> - **Messages from others:** Near-instant response
+>
+> **For fastest testing:** Have someone else send you a WhatsApp message.
 
 You should get a response from Claude!
 
-> **If it doesn't respond:** Re-pair isn't scary—just run `clawdbot channels login` again if your session ever disconnects.
+**If no response after 2 minutes:**
+1. Check gateway is running: `pgrep -f 'clawdbot gateway'`
+2. Check WhatsApp status: `clawdbot channels status`
+3. Check logs: `clawdbot logs --tail 20`
+
+> **If it shows disconnected:** Just run `clawdbot channels login` again to re-pair.
 
 ### Step 5.4: Run Gateway in Background
 
-Now let's run the gateway so it stays running even after you disconnect:
+Now let's run the gateway so it stays running even after you disconnect.
+
+> **Choose ONE method below** (don't use both):
+> - **Option 1 (Daemon)**: Best for 24/7 operation, auto-restarts on reboot
+> - **Option 2 (nohup)**: Simple, but requires manual restart after reboot
+>
+> ⚠️ Running both causes port conflict: `EADDRINUSE: address already in use`
 
 ```bash
 # Option 1: Install as system service (recommended for 24/7 operation)
 clawdbot onboard --install-daemon
 
-# Option 2: Use nohup for simple background running
+# --- OR ---
+
+# Option 2: Use nohup for simple background running (skip if you used Option 1)
 nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
 ```
 
@@ -494,12 +625,25 @@ nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
 sudo loginctl enable-linger "$USER"
 ```
 
-Without this step, the gateway will stop when you disconnect from EC2 Instance Connect.
+**Verify it worked:**
+```bash
+loginctl show-user "$USER" | grep Linger
+```
+Expected output: `Linger=yes`
+
+> **Why this matters:** Without lingering, your gateway stops when you close the browser. With lingering enabled, user services keep running even after you disconnect.
+>
+> **If Linger=no:** Try running the enable-linger command again with the explicit username: `sudo loginctl enable-linger ec2-user`
 
 Verify the service is running:
 ```bash
 systemctl --user status clawdbot-gateway.service
 ```
+
+**✓ Part 5 Success Criteria:**
+- `clawdbot channels status` shows `whatsapp: connected`
+- Gateway is running (daemon or manual)
+- Test message received a response from Claude
 
 ---
 
@@ -593,8 +737,31 @@ If t3.micro feels slow, upgrade to t3.small (~$15/month):
 
 1. Tap **"Instance state"** → **"Start instance"**
 2. Wait for "Running" status
-3. Reconnect via Instance Connect
-4. Restart Clawdbot: `nohup clawdbot gateway > ~/clawdbot.log 2>&1 &`
+3. Reconnect via Instance Connect (wait 2-3 minutes for full boot)
+
+**Verify gateway status:**
+```bash
+# If you used the daemon method (Option 1):
+systemctl --user status clawdbot-gateway.service
+
+# If it shows "active (running)" → You're done! Gateway auto-started.
+# If it shows "inactive" → Start it manually:
+systemctl --user start clawdbot-gateway.service
+```
+
+```bash
+# If you used nohup (Option 2):
+pgrep -f 'clawdbot gateway'
+
+# If no output → Gateway isn't running. Start it:
+nohup clawdbot gateway > ~/clawdbot.log 2>&1 &
+```
+
+**Verify WhatsApp reconnected:**
+```bash
+clawdbot channels status
+```
+Expected: `whatsapp: connected` (may take 30-60 seconds after gateway starts)
 
 > **Note:** Your public IP address may change after stopping/starting. This doesn't affect WhatsApp (it connects outbound).
 
@@ -616,16 +783,34 @@ Your data is saved. Restart anytime.
 
 **This deletes everything permanently!**
 
+> ⚠️ **What you'll lose:**
+> - WhatsApp pairing (must re-pair from scratch)
+> - All clawdbot configuration and conversation history
+> - Any files you created on the instance
+> - Your swap file and all installed packages
+>
+> **This cannot be undone.** If you just want to pause, use "Stop instance" instead (Option A).
+
 1. EC2 Console → Instances
 2. Select your instance
 3. **Instance state** → **Terminate instance**
 4. Confirm termination
+
+> **Stop vs Terminate:**
+> - **Stop** = Pause the instance. Data preserved. ~$1/month for storage.
+> - **Terminate** = Delete everything. $0/month. Must redo entire setup.
 
 ### Check For Charges
 
 **AWS charges:** `https://console.aws.amazon.com/billing/`
 
 **Anthropic charges:** `https://console.anthropic.com/settings/billing`
+
+> **Tip: Set up a billing alert** to catch unexpected costs:
+> 1. AWS Console → Billing → Budgets → Create budget
+> 2. Choose "Cost budget" with $5 threshold
+> 3. Add your email for alerts
+> This notifies you before charges exceed your expected amount.
 
 ---
 
@@ -654,13 +839,125 @@ Send messages to Clawdbot like:
 
 ## Troubleshooting
 
-### "Connection refused" or Instance Connect doesn't work
+<details open>
+<summary><b>Quick Diagnosis: Bot Not Responding?</b></summary>
+
+If your bot doesn't respond to WhatsApp messages, follow this decision tree:
+
+```
+1. Is the gateway running?
+   └─ Check: pgrep -f 'clawdbot gateway'
+   └─ If NO output → Gateway isn't running. Start it:
+      • Daemon: systemctl --user start clawdbot-gateway.service
+      • Manual: clawdbot gateway
+   └─ If YES (shows PID) → Continue to step 2
+
+2. Is WhatsApp connected?
+   └─ Check: clawdbot channels status
+   └─ If "disconnected" → Re-pair: clawdbot channels login
+   └─ If "connected" → Continue to step 3
+
+3. Is the AI provider working?
+   └─ Check: clawdbot health
+   └─ If auth errors → Re-run: clawdbot onboard (re-enter API key)
+   └─ If OK → Continue to step 4
+
+4. Check logs for errors:
+   └─ Run: clawdbot logs --tail 50
+   └─ Look for: "error", "failed", "timeout"
+```
+
+**Most common causes (in order of likelihood):**
+1. Gateway not running (closed browser without daemon)
+2. WhatsApp disconnected (idle >14 days or phone offline)
+3. API key invalid or exhausted quota
+4. Instance was stopped/restarted without linger enabled
+
+</details>
+
+<details>
+<summary><b>Install Hangs or Gets Killed at Step 4.2</b></summary>
+
+**Problem:** Install freezes, shows "Killed", or never completes.
+
+**Why:** The t3.micro has 1GB RAM. If swap wasn't set up correctly in Step 4.1, the OOM killer terminates the process.
+
+### Verify Your Environment
+
+Run these diagnostics (each command separately for mobile copy-paste):
+
+**1. Check swap is active:**
+
+```bash
+free -h
+```
+
+Expected: `Swap:` row shows `4.0Gi`. If it shows `0B`, re-run Step 4.1.
+
+**2. Check disk space:**
+
+```bash
+df -h /
+```
+
+Expected: At least 4-5GB free in the `Avail` column.
+
+**3. Check system logs for kill messages:**
+
+```bash
+dmesg | tail -20
+```
+
+Look for "Out of memory" or "Killed process" messages.
+
+### If Connection Dropped Mid-Install
+
+**Check if install is still running:**
+
+```bash
+ps aux | grep -E "(npm|node)" | grep -v grep
+```
+
+- If you see processes: Install is still running. Wait and check again.
+- If no output: Check if it completed with `clawdbot --version`.
+
+**Before retrying, kill stuck processes:**
+
+```bash
+pkill -f npm; pkill -f node
+```
+
+Then verify swap is still active with `free -h` before running the installer again.
+
+### Still Failing? Collect Debug Info
+
+Gather this info before asking for help:
+
+```bash
+curl -s http://169.254.169.254/latest/meta-data/instance-type
+```
+
+```bash
+free -h && swapon --show
+```
+
+```bash
+dmesg | grep -i -E "(oom|kill|memory)" | tail -10
+```
+
+</details>
+
+<details>
+<summary><b>"Connection refused" or Instance Connect doesn't work</b></summary>
 
 - Wait 5 minutes after launch for the instance to fully start
 - Check that the instance state is "Running"
 - Verify security group allows SSH (port 22) from 0.0.0.0/0
 
-### "node: command not found"
+</details>
+
+<details>
+<summary><b>"node: command not found"</b></summary>
 
 The startup script may still be running. Check status:
 
@@ -670,7 +967,10 @@ cat /var/log/user-data.log
 
 Wait for "Base setup complete" message.
 
-### "clawdbot: command not found"
+</details>
+
+<details>
+<summary><b>"clawdbot: command not found"</b></summary>
 
 The installer adds clawdbot to your PATH. Try:
 
@@ -684,7 +984,10 @@ Or run the installer again:
 curl -fsSL https://clawd.bot/install.sh | bash
 ```
 
-### WhatsApp Pairing Fails
+</details>
+
+<details>
+<summary><b>WhatsApp Pairing Fails</b></summary>
 
 1. Make sure the gateway is NOT running when you pair
 2. Stop it: `pkill -f "clawdbot gateway"`
@@ -692,7 +995,10 @@ curl -fsSL https://clawd.bot/install.sh | bash
 4. Use the phone number method if QR doesn't work
 5. Check connection status: `clawdbot channels status`
 
-### Clawdbot Doesn't Respond to Messages
+</details>
+
+<details>
+<summary><b>Clawdbot Doesn't Respond to Messages</b></summary>
 
 1. Check it's running: `pgrep -f "clawdbot gateway"`
 2. Check health: `clawdbot health`
@@ -700,7 +1006,10 @@ curl -fsSL https://clawd.bot/install.sh | bash
 4. Look for "no auth configured" - re-run `clawdbot onboard` if needed
 5. Check Anthropic billing - you may be out of credits
 
-### Authentication Issues
+</details>
+
+<details>
+<summary><b>Authentication Issues</b></summary>
 
 **If using Claude Pro (OAuth):**
 
@@ -716,11 +1025,14 @@ Update your API key by re-running onboarding:
 clawdbot onboard
 ```
 
-Or set it directly:
+Or set it in your shell profile (safer - avoids bash history):
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-your-new-key"
+echo 'export ANTHROPIC_API_KEY="sk-ant-your-new-key"' >> ~/.bashrc
+source ~/.bashrc
 clawdbot gateway
 ```
+
+> ⚠️ **Don't** run `export ANTHROPIC_API_KEY="sk-ant-..."` directly on the command line - it gets saved to bash history.
 
 **Check auth status:**
 ```bash
@@ -733,12 +1045,10 @@ clawdbot models status
 clawdbot doctor
 ```
 
-**Check WhatsApp connection health:**
-```bash
-clawdbot channels status
-```
+</details>
 
-### Ran Out of Storage
+<details>
+<summary><b>Ran Out of Storage</b></summary>
 
 Check disk usage:
 ```bash
@@ -750,16 +1060,21 @@ If `/` is over 90%, clean up:
 rm -rf ~/.npm/_cacache
 ```
 
-### Gateway Crashes or Restarts Unexpectedly
+</details>
+
+<details>
+<summary><b>Gateway Crashes or Restarts Unexpectedly</b></summary>
 
 If clawdbot crashes with "JavaScript heap out of memory" errors:
 
 1. Check available memory: `free -h`
 2. If memory is low, upgrade to t3.small (Part 7) for 2GB RAM
-3. Optional: Reduce memory usage by disabling browser automation (disabled by default)
-4. Check logs for OOM messages: `dmesg | grep -i "out of memory"`
+3. Check logs for OOM messages: `dmesg | grep -i "out of memory"`
 
-### Gateway Stops After Disconnecting
+</details>
+
+<details>
+<summary><b>Gateway Stops After Disconnecting</b></summary>
 
 If the gateway stops when you disconnect from EC2 Instance Connect:
 
@@ -769,7 +1084,10 @@ If the gateway stops when you disconnect from EC2 Instance Connect:
 
 If lingering wasn't enabled, you need to reconnect and start the service again.
 
-### WhatsApp Self-Messages Are Delayed
+</details>
+
+<details>
+<summary><b>WhatsApp Self-Messages Are Delayed</b></summary>
 
 If you message your own WhatsApp number to test clawdbot:
 
@@ -779,7 +1097,10 @@ If you message your own WhatsApp number to test clawdbot:
 
 **For faster testing:** Have someone else send you a WhatsApp message instead of messaging yourself.
 
-### WhatsApp "Restart After Pairing" Message
+</details>
+
+<details>
+<summary><b>WhatsApp "Restart After Pairing" Message</b></summary>
 
 If you see this during WhatsApp setup:
 ```
@@ -788,6 +1109,38 @@ WhatsApp asked for a restart after pairing (code 515); creds are saved. Restarti
 ```
 
 This is **normal behavior** - not an error. WhatsApp's servers request a WebSocket reconnection after new device pairing. Clawdbot handles this automatically.
+
+</details>
+
+<details>
+<summary><b>Network Connectivity Issues</b></summary>
+
+If the gateway runs but messages don't work, check network connectivity:
+
+**1. Test DNS resolution:**
+```bash
+nslookup api.anthropic.com
+```
+Expected: Shows IP address. If "server can't find", DNS is broken.
+
+**2. Test API endpoint:**
+```bash
+curl -s -o /dev/null -w "%{http_code}" https://api.anthropic.com
+```
+Expected: `200` or `401` (auth required). If timeout or connection refused, network issue.
+
+**3. Test WhatsApp connectivity:**
+```bash
+curl -s -o /dev/null -w "%{http_code}" https://web.whatsapp.com
+```
+Expected: `200`. If timeout, WhatsApp servers may be blocked or down.
+
+**Common network causes:**
+- VPC without internet gateway (rare for default VPC)
+- Security group blocking outbound (default allows all outbound)
+- Region-specific API restrictions
+
+</details>
 
 ---
 
