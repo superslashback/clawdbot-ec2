@@ -177,6 +177,19 @@ Get a Brave Search API key at: https://brave.com/search/api/
 
 ---
 
+## Remote Management via MCP
+
+Manage your OpenClaw/Clawdbot EC2 instance from Claude Code without SSH:
+
+| Method | Description | Guide |
+|--------|-------------|-------|
+| **AWS MCP** (recommended) | Uses AWS SSM — no extra ports needed | [aws-mcp-setup.md](mcp-ec2-bridge/aws-mcp-setup.md) |
+| **MCP EC2 Bridge** | Direct HTTP/SSE bridge — simpler setup | [mcp-ec2-bridge/README.md](mcp-ec2-bridge/README.md) |
+
+**AWS MCP** uses official AWS MCP servers (`awslabs.aws-api-mcp-server`, `awslabs.ec2-mcp-server`) to interact with your instance through the AWS API. No extra ports or services needed — just IAM credentials and SSM Agent (pre-installed on Amazon Linux).
+
+**MCP EC2 Bridge** is a standalone Node.js MCP server that runs on your EC2, exposing tools over HTTP. Simpler to set up but requires opening port 3899.
+
 ## Guides
 
 | Guide | Who It's For |
@@ -184,6 +197,8 @@ Get a Brave Search API key at: https://brave.com/search/api/
 | [**CLAWDBOT_EC2_SETUP_GUIDE.md**](CLAWDBOT_EC2_SETUP_GUIDE.md) | Everyone - Android-friendly, step-by-step |
 | [DEV_SETUP.md](DEV_SETUP.md) | Developers who want a full dev environment |
 | [TMUX_GUIDE.md](TMUX_GUIDE.md) | Anyone who needs to manage terminal sessions |
+| [**aws-mcp-setup.md**](mcp-ec2-bridge/aws-mcp-setup.md) | Remote EC2 management via AWS MCP |
+| [mcp-ec2-bridge/README.md](mcp-ec2-bridge/README.md) | Remote EC2 management via direct MCP bridge |
 
 ## Requirements
 

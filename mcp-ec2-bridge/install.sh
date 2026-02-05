@@ -106,7 +106,21 @@ if command -v loginctl &>/dev/null; then
   echo "✓ User lingering enabled (service persists after logout)"
 fi
 
-# --- 7. Firewall reminder ---
+# --- 7. Ensure SSM Agent is running (for AWS MCP access) ---
+if command -v amazon-ssm-agent &>/dev/null || systemctl list-units --type=service | grep -q amazon-ssm-agent; then
+  if sudo systemctl is-active --quiet amazon-ssm-agent 2>/dev/null; then
+    echo "✓ SSM Agent is running (enables AWS MCP access without extra ports)"
+  else
+    sudo systemctl enable amazon-ssm-agent 2>/dev/null || true
+    sudo systemctl start amazon-ssm-agent 2>/dev/null || true
+    echo "✓ SSM Agent started (enables AWS MCP access without extra ports)"
+  fi
+else
+  echo "→ SSM Agent not found. Install it for AWS MCP support (no extra ports needed):"
+  echo "  sudo dnf install -y amazon-ssm-agent && sudo systemctl enable --now amazon-ssm-agent"
+fi
+
+# --- 8. Firewall reminder ---
 EC2_IP=$(curl -s --connect-timeout 3 http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null || echo "<your-ec2-public-ip>")
 PORT=$(grep MCP_PORT "$ENV_FILE" | cut -d= -f2)
 
@@ -145,4 +159,10 @@ echo "          \"Authorization: Bearer $TOKEN\"]"
 echo "      }"
 echo "    }"
 echo "  }"
+echo ""
+echo "  ─── Alternative: AWS MCP (no extra ports) ───"
+echo ""
+echo "  If you have AWS credentials configured locally,"
+echo "  you can use AWS SSM instead (no port 3899 needed)."
+echo "  See aws-mcp-setup.md for details."
 echo "══════════════════════════════════════════════════"

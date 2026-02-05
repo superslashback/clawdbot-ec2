@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "aws-api": {
+      "command": "uvx",
+      "args": ["awslabs.aws-api-mcp-server@latest"],
+      "env": {
+        "AWS_PROFILE": "default",
+        "AWS_REGION": "us-east-1",
+        "FASTMCP_LOG_LEVEL": "WARNING"
+      }
+    },
+    "ec2-bridge": {
+      "command": "uvx",
+      "args": ["awslabs.ec2-mcp-server@latest"],
+      "env": {
+        "AWS_PROFILE": "default",
+        "AWS_REGION": "us-east-1",
+        "ALLOW_WRITE": "true",
+        "FASTMCP_LOG_LEVEL": "WARNING"
+      }
+    }
+  }
+}
